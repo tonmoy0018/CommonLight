@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { DATABASE_NAME } from '@/constants/database';
 import { useTheme } from '@/hooks/use-theme';
 import { AppearanceProvider } from '@/providers/appearance-provider';
-import { migrateDatabase } from '@/services/database';
+import { initializeDatabase } from '@/services/database';
 
 // Expo Router shows this if a screen, or the database, fails to load.
 export { ErrorScreen as ErrorBoundary } from '@/components/error-screen';
@@ -17,7 +17,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
-    <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDatabase}>
+    <SQLiteProvider databaseName={DATABASE_NAME} onInit={initializeDatabase}>
       <AppearanceProvider>
         <RootNavigator />
       </AppearanceProvider>

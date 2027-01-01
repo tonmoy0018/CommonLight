@@ -9,8 +9,10 @@ The foundation is in place:
 - Two tabs, **Today** and **Settings**
 - A light and dark design
 - A local SQLite database that remembers your appearance choice
+- 60 teachings stored on the phone, with their sources, ready for 30 days
+- Filtering by religion, and favourites (the screens for these come later)
 
-Still to come: the teachings, reading screens, morning and night notifications at times the user chooses, and a monthly subscription for choosing which religions to hear from.
+Still to come: reading screens, morning and night notifications at times the user chooses, and a monthly subscription for choosing which religions to hear from.
 
 ## What you need
 
@@ -56,10 +58,13 @@ On an iPhone, sign in to the same free Expo account in Expo Go and on the comput
 
 ```bash
 npm run typecheck
+npm test
 npm run doctor
 ```
 
-The first looks for coding mistakes. The second looks for incompatible packages and needs internet access.
+- `typecheck` looks for coding mistakes.
+- `test` checks the teachings and the database. It needs Node.js 22.18 or newer, 24, or 26.
+- `doctor` looks for incompatible packages and needs internet access.
 
 ## Where things are
 
@@ -70,12 +75,45 @@ The first looks for coding mistakes. The second looks for incompatible packages 
 | `src/app/(tabs)/` | The Today and Settings tabs |
 | `src/components/` | Reusable pieces such as cards, text and icons |
 | `src/constants/theme.ts` | Colours, spacing and text sizes |
+| `src/content/` | The teachings, translations and weekly plan |
 | `src/hooks/` | Shared screen logic, such as reading the current colours |
 | `src/providers/` | Information shared with the whole app |
 | `src/services/` | Database setup, and reading and saving data |
 | `src/types/` | TypeScript descriptions of the app's data |
+| `tests/` | Automatic checks for the teachings and database |
 | `assets/images/` | Placeholder app icon and splash image |
 | `app.json` | App name, ID, icon and other app settings |
+
+## Teachings and sources
+
+Each teaching has a short message in our own words, and a full text that is marked as either a direct quotation or a paraphrase. Its verification status is one of:
+
+| Status | Meaning |
+|---|---|
+| `needs_review` | Something about the text or reference is not confirmed yet |
+| `text_checked` | The quotation matches the published translation |
+| `reviewed` | A person with knowledge of the tradition has approved it |
+
+`text_checked` covers only the quotation. The short messages and explanations still need a knowledgeable reader before release.
+
+| Scripture | Translation used |
+|---|---|
+| Bhagavad Gita | Annie Besant |
+| Upanishads | Swami Paramananda; F. Max Müller |
+| Bible | World English Bible |
+| Dhammapada | F. Max Müller |
+| Quran | Marmaduke Pickthall |
+| Guru Granth Sahib | Max Arthur Macauliffe |
+
+### Changing or adding a teaching
+
+1. Edit the religion's file in `src/content/messages/`.
+2. Copy quotations exactly. If you change one, set its status to `needs_review` until it has been compared with the source.
+3. Never change the `id` of an existing teaching, because favourites depend on it.
+4. Raise `CONTENT_VERSION` in `src/content/index.ts` by one, so that phones load the change.
+5. Run `npm test`.
+
+To add a religion, also add it to `src/content/religions.ts` and `src/content/index.ts`. It appears in the daily schedule once it is in `src/content/weekly-plan.ts`.
 
 ## Changing the database
 

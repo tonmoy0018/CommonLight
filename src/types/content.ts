@@ -1,0 +1,64 @@
+export type Slot = 'morning' | 'night';
+
+/** Whether the full text is the translator's exact words or our own wording. */
+export type TextKind = 'direct_quote' | 'paraphrase';
+
+/**
+ * - needs_review: something about the text or reference is not yet confirmed.
+ * - text_checked: the quotation matches the published translation word for word.
+ * - reviewed: a person with knowledge of the tradition has approved it.
+ */
+export type VerificationStatus = 'needs_review' | 'text_checked' | 'reviewed';
+
+export type Religion = {
+  id: string;
+  name: string;
+};
+
+/** A published translation of a scripture. */
+export type Translation = {
+  id: string;
+  title: string;
+  translator: string;
+  /** Empty when the edition has no single publication year. */
+  year: number | null;
+  language: string;
+};
+
+export type NewMessage = {
+  id: string;
+  religionId: string;
+  concept: string;
+  /** Our own plain-language summary. Never shown as a quotation. */
+  shortMessage: string;
+  fullText: string;
+  textKind: TextKind;
+  sourceReference: string;
+  /** Empty for a paraphrase that does not use a translation. */
+  translationId: string | null;
+  explanation: string;
+  slot: Slot;
+  verificationStatus: VerificationStatus;
+  /** What still needs checking, or anything a reviewer should know. */
+  verificationNote: string | null;
+  /** Order of use among messages with the same religion and slot. */
+  position: number;
+};
+
+/** What content files contain. The position comes from the order in the file. */
+export type MessageContent = Omit<NewMessage, 'religionId' | 'position'>;
+
+/** A message as the app reads it back, with the details it needs to display. */
+export type Message = NewMessage & {
+  religionName: string;
+  translationTitle: string | null;
+  translatorName: string | null;
+  isFavourite: boolean;
+};
+
+/** One entry in the repeating seven-day plan. dayIndex runs from 0 to 6. */
+export type WeeklyPlanEntry = {
+  dayIndex: number;
+  slot: Slot;
+  religionId: string;
+};

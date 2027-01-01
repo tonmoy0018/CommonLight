@@ -1,3 +1,5 @@
+import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -7,9 +9,18 @@ import { Screen } from '@/components/screen';
 import { Spacing } from '@/constants/theme';
 import { useDayPart } from '@/hooks/use-day-part';
 import { useTheme } from '@/hooks/use-theme';
+import { countMessages } from '@/services/messages';
 
 export default function TodayScreen() {
+  const db = useSQLiteContext();
   const { greeting, dateLabel } = useDayPart();
+  const [savedCount, setSavedCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    countMessages(db)
+      .then(setSavedCount)
+      .catch((error) => console.error('Could not count teachings', error));
+  }, [db]);
 
   return (
     <Screen>
@@ -32,7 +43,9 @@ export default function TodayScreen() {
       />
 
       <AppText variant="caption" tone="textSecondary">
-        Your daily teachings will appear here once they are added to the app.
+        {savedCount === null
+          ? 'Loading teachings…'
+          : `${savedCount} teachings are saved on this phone. You will be able to read them here soon.`}
       </AppText>
     </Screen>
   );
