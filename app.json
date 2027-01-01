@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "CommonLight",
+    "slug": "commonlight",
+    "version": "1.0.0",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "commonlight",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.commonlight.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.commonlight.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#3F6B62",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#3F6B62",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      "expo-sqlite",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

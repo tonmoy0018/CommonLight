@@ -1,0 +1,102 @@
+# CommonLight
+
+An offline-first mobile app that shares short teachings from many religions: one in the morning and one at night.
+
+## Current status
+
+The foundation is in place:
+
+- Two tabs, **Today** and **Settings**
+- A light and dark design
+- A local SQLite database that remembers your appearance choice
+
+Still to come: the teachings, reading screens, morning and night notifications at times the user chooses, and a monthly subscription for choosing which religions to hear from.
+
+## What you need
+
+- **Node.js** 22.13 or newer in the 22 series, 24.3 or newer in the 24 series, or 26 and above
+- **Android Studio** with an emulator, or a phone with the **Expo Go** app
+
+An iOS simulator needs a Mac with Xcode. A real iPhone does not.
+
+## Set up
+
+Open a terminal in this folder and run:
+
+```bash
+npm install
+```
+
+You only need to repeat this when the packages change.
+
+## Run on an Android emulator
+
+1. Open Android Studio, choose **Device Manager**, and press the play button beside an emulator.
+2. Wait until the emulator's home screen appears.
+3. In the terminal, run:
+
+   ```bash
+   npm run android
+   ```
+
+4. If you are asked to install Expo Go, accept.
+
+To stop, click the terminal and press `Ctrl + C`.
+
+## Run on a real phone
+
+1. Install **Expo Go** from the Play Store or App Store.
+2. Connect the phone and computer to the same Wi-Fi.
+3. Run `npm start`.
+4. Scan the QR code: use Expo Go on Android, or the Camera app on iPhone.
+
+On an iPhone, sign in to the same free Expo account in Expo Go and on the computer (`npx expo login`). This is only for development. People using the finished app will not need an account.
+
+## Check the project
+
+```bash
+npm run typecheck
+npm run doctor
+```
+
+The first looks for coding mistakes. The second looks for incompatible packages and needs internet access.
+
+## Where things are
+
+| Path | Purpose |
+|---|---|
+| `src/app/` | Screens. Each file here becomes a screen |
+| `src/app/_layout.tsx` | Starts the database and wraps every screen |
+| `src/app/(tabs)/` | The Today and Settings tabs |
+| `src/components/` | Reusable pieces such as cards, text and icons |
+| `src/constants/theme.ts` | Colours, spacing and text sizes |
+| `src/hooks/` | Shared screen logic, such as reading the current colours |
+| `src/providers/` | Information shared with the whole app |
+| `src/services/` | Database setup, and reading and saving data |
+| `src/types/` | TypeScript descriptions of the app's data |
+| `assets/images/` | Placeholder app icon and splash image |
+| `app.json` | App name, ID, icon and other app settings |
+
+## Changing the database
+
+Table changes live in `src/services/database.ts`. Once a version of the app has been released, add a new entry to the end of the `MIGRATIONS` list instead of editing an old one. This keeps people's saved data safe.
+
+## Adding a package
+
+Use Expo's installer so that you get a compatible version:
+
+```bash
+npx expo install package-name
+```
+
+If npm stops with `EALLOWSCRIPTS`, a setting in your computer's own npm config is clashing with `npx`. Run this instead:
+
+```bash
+./node_modules/.bin/expo install package-name
+```
+
+## Common problems
+
+- **The app shows an old version:** stop the terminal, then run `npx expo start --clear`.
+- **"No Android device found":** start the emulator first, then run `npm run android` again.
+- **Expo Go says the project is incompatible:** this project uses Expo SDK 58, so install the matching version from [expo.dev/go](https://expo.dev/go).

@@ -1,0 +1,46 @@
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { SQLiteProvider } from 'expo-sqlite';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+
+import { DATABASE_NAME } from '@/constants/database';
+import { useTheme } from '@/hooks/use-theme';
+import { AppearanceProvider } from '@/providers/appearance-provider';
+import { migrateDatabase } from '@/services/database';
+
+// Expo Router shows this if a screen, or the database, fails to load.
+export { ErrorScreen as ErrorBoundary } from '@/components/error-screen';
+
+// Keep the splash screen up until the saved colours are known.
+SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  return (
+    <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDatabase}>
+      <AppearanceProvider>
+        <RootNavigator />
+      </AppearanceProvider>
+    </SQLiteProvider>
+  );
+}
+
+function RootNavigator() {
+  const { colors, scheme } = useTheme();
+
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
+
+  return (
+    <>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+    </>
+  );
+}
