@@ -1,12 +1,16 @@
 import { BUDDHISM_MESSAGES } from '@/content/messages/buddhism';
 import { CHRISTIANITY_MESSAGES } from '@/content/messages/christianity';
+import { CONFUCIANISM_MESSAGES } from '@/content/messages/confucianism';
 import { HINDUISM_MESSAGES } from '@/content/messages/hinduism';
 import { ISLAM_MESSAGES } from '@/content/messages/islam';
+import { JUDAISM_MESSAGES } from '@/content/messages/judaism';
 import { SIKHISM_MESSAGES } from '@/content/messages/sikhism';
+import { STOICISM_MESSAGES } from '@/content/messages/stoicism';
+import { TAOISM_MESSAGES } from '@/content/messages/taoism';
 import type { MessageContent, NewMessage } from '@/types/content';
 
 /** Raise this by one whenever anything in the content folder changes. */
-export const CONTENT_VERSION = 1;
+export const CONTENT_VERSION = 2;
 
 export const MESSAGES: NewMessage[] = [
   ...prepare('hinduism', HINDUISM_MESSAGES),
@@ -14,6 +18,10 @@ export const MESSAGES: NewMessage[] = [
   ...prepare('buddhism', BUDDHISM_MESSAGES),
   ...prepare('islam', ISLAM_MESSAGES),
   ...prepare('sikhism', SIKHISM_MESSAGES),
+  ...prepare('taoism', TAOISM_MESSAGES),
+  ...prepare('judaism', JUDAISM_MESSAGES),
+  ...prepare('confucianism', CONFUCIANISM_MESSAGES),
+  ...prepare('stoicism', STOICISM_MESSAGES),
 ];
 
 /** Adds the religion and the order in which each message is used. */

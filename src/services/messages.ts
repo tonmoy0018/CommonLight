@@ -125,7 +125,7 @@ export async function getMessages(
 
 export async function getReligions(db: SQLiteDatabase): Promise<Religion[]> {
   return db.getAllAsync<Religion>(
-    'SELECT id, name FROM religions ORDER BY position',
+    'SELECT id, name, kind FROM religions ORDER BY position',
   );
 }
 

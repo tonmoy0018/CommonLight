@@ -3,7 +3,7 @@ import { beforeEach, test } from 'node:test';
 
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { MESSAGES } from '@/content';
+import { MESSAGES, RELIGIONS } from '@/content';
 import { initializeDatabase } from '@/services/database';
 import { setFavourite } from '@/services/favourites';
 import {
@@ -33,7 +33,10 @@ const EXTRA: NewMessage = {
 
 test('first launch loads every message exactly as written', async () => {
   assert.equal(await countMessages(db), MESSAGES.length);
-  assert.equal((await getReligions(db)).length, 5);
+  assert.deepEqual(
+    (await getReligions(db)).map((religion) => ({ ...religion })),
+    RELIGIONS,
+  );
 
   for (const expected of MESSAGES) {
     const saved = await getMessageById(db, expected.id);

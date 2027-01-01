@@ -3,7 +3,8 @@ import type { WeeklyPlanEntry } from '@/types/content';
 /**
  * Adapts the weekly plan to the chosen religions. Slots that already have a
  * chosen religion stay the same. Each other slot goes to the chosen religion
- * used least that week, never one that already appears on the same day.
+ * used least that week, never one that already appears on the same day. If a
+ * chosen religion still has no slot, it takes one from the most frequent.
  *
  * Someone who chooses a single religion hears from it morning and night. That is
  * the only case where a religion appears twice in a day.
@@ -28,7 +29,7 @@ export function planWeek(
   const countSlotUses = (id: string, slot: string) =>
     week.filter((e) => e?.religionId === id && e.slot === slot).length;
 
-  return standardPlan.map((original, index) => {
+  const plan = standardPlan.map((original, index) => {
     const kept = week[index];
     if (kept) return kept;
 
@@ -49,4 +50,14 @@ export function planWeek(
     week[index] = replacement;
     return replacement;
   });
+
+  for (const missingId of chosenIds.filter((id) => countUses(id) === 0)) {
+    const mostUses = Math.max(...chosenIds.map(countUses));
+    const index = plan.findLastIndex(
+      (entry) => countUses(entry.religionId) === mostUses,
+    );
+    plan[index] = { ...plan[index], religionId: missingId };
+    week[index] = plan[index];
+  }
+  return plan;
 }

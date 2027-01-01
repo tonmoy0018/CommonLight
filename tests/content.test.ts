@@ -11,10 +11,21 @@ const EXPECTED_PER_WEEK: Record<string, number> = {
   sikhism: 2,
 };
 
-test('the collection has 60 messages with unique IDs and texts', () => {
-  assert.equal(MESSAGES.length, 60);
-  assert.equal(new Set(MESSAGES.map((m) => m.id)).size, 60);
-  assert.equal(new Set(MESSAGES.map((m) => m.fullText)).size, 60);
+test('every message has its own ID and text', () => {
+  assert.ok(MESSAGES.length >= 60);
+  assert.equal(new Set(MESSAGES.map((m) => m.id)).size, MESSAGES.length);
+  assert.equal(new Set(MESSAGES.map((m) => m.fullText)).size, MESSAGES.length);
+});
+
+test('every tradition has enough messages to be chosen on its own', () => {
+  for (const { id } of RELIGIONS) {
+    for (const slot of ['morning', 'night']) {
+      const count = MESSAGES.filter(
+        (m) => m.religionId === id && m.slot === slot,
+      ).length;
+      assert.ok(count >= 4, `${id} has only ${count} ${slot} messages`);
+    }
+  }
 });
 
 test('every message is complete and links to a known religion and translation', () => {
@@ -53,7 +64,7 @@ test('short messages fit comfortably in a notification', () => {
 test('the weekly plan follows the agreed mix, with two religions each day', () => {
   assert.equal(WEEKLY_PLAN.length, 14);
   const perWeek = Object.fromEntries(
-    RELIGIONS.map(({ id }) => [
+    WEEKLY_PLAN.map(({ religionId: id }) => [
       id,
       WEEKLY_PLAN.filter((entry) => entry.religionId === id).length,
     ]),

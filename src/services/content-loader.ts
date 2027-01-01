@@ -26,10 +26,11 @@ export async function loadContent(db: SQLiteDatabase): Promise<void> {
   await db.withTransactionAsync(async () => {
     for (const [position, religion] of RELIGIONS.entries()) {
       await db.runAsync(
-        `INSERT INTO religions (id, name, position) VALUES (?, ?, ?)
+        `INSERT INTO religions (id, name, kind, position) VALUES (?, ?, ?, ?)
          ON CONFLICT (id) DO UPDATE SET
-           name = excluded.name, position = excluded.position`,
-        [religion.id, religion.name, position],
+           name = excluded.name, kind = excluded.kind,
+           position = excluded.position`,
+        [religion.id, religion.name, religion.kind, position],
       );
     }
 

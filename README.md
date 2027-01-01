@@ -9,7 +9,7 @@ The foundation is in place:
 - Two tabs, **Today** and **Settings**
 - A light and dark design
 - A local SQLite database that remembers your appearance choice
-- 60 teachings stored on the phone, with their sources
+- 92 teachings from nine religions and philosophies stored on the phone, with their sources
 - A saved 30-day schedule, with today's morning and night teachings on the Today tab
 - Filtering by religion, and favourites (the screens for these come later)
 
@@ -106,6 +106,11 @@ Each teaching has a short message in our own words, and a full text that is mark
 | Dhammapada | F. Max Müller |
 | Quran | Marmaduke Pickthall |
 | Guru Granth Sahib | Max Arthur Macauliffe |
+| Tao Te Ching | James Legge |
+| Pirkei Avot | Joseph I. Gorfinkle |
+| Analects of Confucius | James Legge |
+| Meditations of Marcus Aurelius | George Long |
+| Enchiridion of Epictetus | Thomas Wentworth Higginson |
 
 ### Changing or adding a teaching
 
@@ -115,7 +120,7 @@ Each teaching has a short message in our own words, and a full text that is mark
 4. Raise `CONTENT_VERSION` in `src/content/index.ts` by one, so that phones load the change.
 5. Run `npm test`.
 
-To add a religion, also add it to `src/content/religions.ts` and `src/content/index.ts`. It appears in the daily schedule once it is in `src/content/weekly-plan.ts`.
+To add a religion or philosophy, also add it to `src/content/religions.ts` and `src/content/index.ts`. It appears in everyone's daily schedule once it is in `src/content/weekly-plan.ts`. Until then, it is used only for someone who chooses it. Taoism, Judaism, Confucianism and Stoicism are not in that plan yet.
 
 ## How the schedule works
 

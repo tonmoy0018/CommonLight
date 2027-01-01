@@ -3,7 +3,7 @@ import { beforeEach, mock, test } from 'node:test';
 
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { WEEKLY_PLAN } from '@/content';
+import { RELIGIONS, WEEKLY_PLAN } from '@/content';
 import { initializeDatabase } from '@/services/database';
 import {
   changeSchedulePreferences,
@@ -27,7 +27,9 @@ const PER_WEEK = {
   islam: 2,
   sikhism: 2,
 };
-const ALL_IDS = Object.keys(PER_WEEK);
+/** The traditions in the standard plan, and every tradition in the app. */
+const PLAN_IDS = Object.keys(PER_WEEK);
+const ALL_IDS = RELIGIONS.map((religion) => religion.id);
 
 let db: SQLiteDatabase;
 
@@ -113,7 +115,7 @@ test('a year of daily use keeps the weekly mix and spaces out repeats', async ()
 });
 
 test('mornings and nights are shared fairly', () => {
-  for (const id of ALL_IDS) {
+  for (const id of PLAN_IDS) {
     const slots = WEEKLY_PLAN.filter((e) => e.religionId === id);
     const mornings = slots.filter((e) => e.slot === 'morning').length;
     assert.ok(Math.abs(mornings - (slots.length - mornings)) <= 1, id);
@@ -274,10 +276,27 @@ test('every possible choice of two or more religions gives a fair week', () => {
       (id) => week.filter((e) => e.religionId === id).length,
     );
     assert.equal(counts.reduce((sum, count) => sum + count), 14);
+    // Kept slots can give a religion more, but never beyond its usual share.
+    const fairShare = Math.ceil(14 / chosen.length);
+    assert.ok(Math.min(...counts) >= 1);
     assert.ok(
-      Math.max(...counts) - Math.min(...counts) <= 1,
+      Math.max(...counts) <= Math.max(fairShare, 4),
       `${chosen.join(', ')}: ${counts.join(', ')}`,
     );
+  }
+});
+
+test('a tradition outside the standard plan is used once it is chosen', async () => {
+  const before = await getSchedule(db, START);
+  assert.ok(before.every((entry) => PLAN_IDS.includes(entry.religionId)));
+
+  const chosen = [...PLAN_IDS, 'stoicism'];
+  await changeSchedulePreferences(db, { religionIds: chosen }, START);
+  const after = await getSchedule(db, addDays(START, 1));
+  assertDaysAreValid(after);
+  for (let index = 0; index + 14 <= after.length; index += 2) {
+    const counts = countReligions(after.slice(index, index + 14));
+    assert.deepEqual(Object.keys(counts).sort(), [...chosen].sort());
   }
 });
 

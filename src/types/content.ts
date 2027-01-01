@@ -10,9 +10,11 @@ export type TextKind = 'direct_quote' | 'paraphrase';
  */
 export type VerificationStatus = 'needs_review' | 'text_checked' | 'reviewed';
 
+/** A religion, or a school of philosophy such as Stoicism. */
 export type Religion = {
   id: string;
   name: string;
+  kind: 'religion' | 'philosophy';
 };
 
 /** A published translation of a scripture. */

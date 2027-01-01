@@ -70,6 +70,9 @@ const MIGRATIONS = [
   );
 
   CREATE INDEX scheduled_by_message ON scheduled_messages (message_id, date);`,
+
+  `ALTER TABLE religions ADD COLUMN kind TEXT NOT NULL DEFAULT 'religion'
+    CHECK (kind IN ('religion', 'philosophy'));`,
 ];
 
 /** Prepares the tables, teachings and schedule before the first screen appears. */
