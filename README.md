@@ -4,21 +4,34 @@ An offline-first mobile app that shares short teachings from many religions: one
 
 ## Current status
 
-The foundation is in place:
+Version 1.0.0 is a **test version**. It has been checked on an Android emulator, but not yet on a physical phone, so it is not ready for the public. See [Testing status](#testing-status).
 
-- Two tabs, **Today** and **Settings**
-- A light and dark design
-- A local SQLite database that remembers your appearance choice
-- 380 teachings from eight religious and wisdom traditions and a range of philosophers, stored on the phone with their sources
-- A saved 30-day schedule
-- A Today screen with the date and a morning and a night card
-- A full message screen with the quotation, source, translator, a short explanation and a favourite button
-- Layouts for phones and tablets, and for large text
-- Morning and night notifications, each with its own switch and time
-- An interface in English and Bengali
-- Settings for notifications, language and appearance, a list of favourites, every source and translator, and information about the app
+What it does:
+
+- Shows a morning and a night message each day, chosen from 380 teachings from eight religious and wisdom traditions and a range of philosophers
+- Opens each message in full, with the quotation, source, translator and a short explanation
+- Sends a morning and a night notification, each with its own switch and time
+- Keeps a list of favourites
+- Offers an interface in English and Bengali, and a light and a dark design
+- Works without the internet, an account or a server
 
 Still to come: a monthly subscription for choosing which religions to hear from and how often notifications arrive.
+
+## Contents
+
+- **Use it:** [Using the app](#using-the-app), [Known limitations](#known-limitations), [Testing status](#testing-status)
+- **Work on it:** [What you need](#what-you-need), [Set up](#set-up), [Check the project](#check-the-project), [Where things are](#where-things-are)
+- **Release it:** [Build the Android app](#build-the-android-app), [Install it on a phone](#install-it-on-a-phone), [Before publishing](#before-publishing)
+
+## Using the app
+
+1. Open CommonLight. **Today** shows the morning and the night message.
+2. Tap a card to read the full message. Tap **Add to favourites** to keep it.
+3. Open **Settings** and switch on the morning message, the night message or both. Allow notifications when the phone asks.
+4. Tap a time to change it.
+5. Further down in **Settings** are the language, the appearance, your favourites, the sources and information about the app.
+
+Open the app at least once every four weeks, because it books notifications 28 days ahead.
 
 ## What you need
 
@@ -91,8 +104,9 @@ npm run doctor
 | `src/utils/` | Safe calculations with calendar dates |
 | `src/types/` | TypeScript descriptions of the app's data |
 | `tests/` | Automatic checks for the teachings, database, schedule, notifications and settings |
-| `assets/images/` | Placeholder app icon, notification icon and splash image |
-| `app.json` | App name, ID, icon and other app settings |
+| `assets/images/` | App icon, notification icon and splash image |
+| `app.json` | App name, ID, version, icon and other app settings |
+| `eas.json` | How the test and Google Play versions are built |
 
 ## Teachings and sources
 
@@ -195,7 +209,7 @@ The interface is in English and Bengali. Settings offers both, and "Match my pho
 
 - **Translated:** menus, buttons, notes, error messages, religion names, dates and times.
 - **Kept in English:** quotations, source references, book titles and translators' names, exactly as published. The Bengali interface labels quotations as English.
-- **Not translated yet:** our own concepts, short messages and explanations. They need a translator who knows each tradition.
+- **Not translated yet:** our own short messages and explanations. They need a translator who knows each tradition.
 
 Never add a machine translation of a quotation as if it were a published one. To show quotations in Bengali, use a published Bengali translation and name its translator.
 
@@ -227,6 +241,158 @@ If npm stops with `EALLOWSCRIPTS`, a setting in your computer's own npm config i
 ```bash
 ./node_modules/.bin/expo install package-name
 ```
+
+## Build the Android app
+
+Expo Go is only for development. To get an app that installs by itself, you build one of these:
+
+| Build | File | Use it for |
+|---|---|---|
+| `preview` | APK | Installing directly on a phone for testing |
+| `production` | AAB | Uploading to Google Play. It cannot be installed directly |
+
+Both are described in `eas.json`. Run the checks in [Check the project](#check-the-project) before every build.
+
+### Option 1: Expo's build service
+
+This is the easier way, and the one to use for Google Play. It needs a free Expo account and uploads the project's code to Expo's computers. The free plan has a limited number of builds, listed at [expo.dev/pricing](https://expo.dev/pricing).
+
+```bash
+npm install --global eas-cli
+eas login
+eas build --platform android --profile preview
+```
+
+1. The first time, agree to create the project on Expo. This adds a project ID to `app.json`. It is not a secret, so commit it.
+2. Agree to generate a new Android keystore. This is the signing key that proves later updates come from you. Expo stores it.
+3. When the build finishes, open the link it prints. Anyone who has that link can download the app, so share it with care.
+
+For the Google Play file, use `--profile production`. This raises `versionCode` in `app.json` by one each time, so commit that change afterwards. Building does not publish anything.
+
+To keep your own copy of the signing key, run `eas credentials` and download it. Store it somewhere private, and never add it to this project.
+
+### Option 2: on your own Mac
+
+This needs no account and uploads nothing. It makes a **test APK only**, signed with a public test key that Google Play does not accept.
+
+You need Android Studio, Java 17 and about 15 GB of free space. The first build downloads several large Android tools.
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export ANDROID_HOME=$HOME/Library/Android/sdk
+npx expo prebuild --platform android
+cd android
+./gradlew assembleRelease
+```
+
+The app is then at `android/app/build/outputs/apk/release/app-release.apk`.
+
+- `prebuild` creates the `android` folder from `app.json`. Git ignores that folder. Change `app.json` instead of editing it, then run `npx expo prebuild --platform android --clean`.
+- `prebuild` also changes the `android` and `ios` commands in `package.json`. Change them back to `expo start --android` and `expo start --ios` if you want to keep using Expo Go.
+
+### Release settings
+
+| Setting in `app.json` | Value | Note |
+|---|---|---|
+| `name` | CommonLight | The name under the icon |
+| `version` | 1.0.0 | The version people see. Change it for each release |
+| `android.package` | `com.commonlight.app` | The app's permanent ID. It cannot change after the first upload to Google Play |
+| `android.versionCode` | 1 | A whole number that must rise with every upload |
+| `android.allowBackup` | `false` | Keeps settings and favourites out of the user's Google Drive backup |
+| `android.blockedPermissions` | 3 permissions | Removes storage and "display over other apps", which Expo adds and the app never uses |
+
+The app asks the user for one permission, notifications. The others it holds let it vibrate, rebook notifications after a restart and use the network. Android grants those without asking. The app itself sends nothing over the network.
+
+## Install it on a phone
+
+The APK needs Android 7 or newer.
+
+**From a link or a file on the phone**
+
+1. Download the APK on the phone and tap it.
+2. Android warns that the app is not from the Play Store. Allow your browser or file app to install unknown apps.
+3. Tap **Install**. If Play Protect shows a warning, continue only if you built the file or know who did.
+
+**With a USB cable**
+
+1. On the phone, open **Settings → About phone** and tap **Build number** seven times.
+2. In **Developer options**, switch on **USB debugging**. Connect the phone and accept the question it shows.
+3. On the computer, run this with the path to your file:
+
+   ```bash
+   ~/Library/Android/sdk/platform-tools/adb install -r path/to/app.apk
+   ```
+
+If Android says the app conflicts with one already installed, the two were signed with different keys. Uninstall the old one first. This deletes its favourites and settings.
+
+## Before publishing
+
+Nothing has been published. These steps remain:
+
+- [ ] Complete the physical phone checks in [Testing status](#testing-status)
+- [ ] Have a fluent speaker read the Bengali interface
+- [ ] Have people who know each tradition review its messages
+- [ ] Add page references for the seven Sikh quotations that lack them
+- [ ] Be certain about the ID `com.commonlight.app`, because it is permanent
+- [ ] Open a Google Play developer account, which has a one-time fee
+- [ ] Publish a privacy policy on a web page, and complete Google's Data safety form. Google asks for both even when an app collects nothing
+- [ ] Prepare the store description, screenshots and content rating
+- [ ] If the developer account is a new personal one, run Google's closed test with at least 12 testers for 14 days in a row
+
+Google changes its rules, so check them again in the Play Console.
+
+### Keep secrets out of the project
+
+The project needs no passwords or keys. `.gitignore` blocks signing keys, `.env` files, `credentials.json` and built apps. Before each commit, read the list that `git status` shows.
+
+## Known limitations
+
+- **Notifications can be late.** See [Limits set by the phone](#limits-set-by-the-phone).
+- **Only the interface is in Bengali.** Messages, explanations and quotations are in English.
+- **The time picker follows the phone's language,** not the language chosen in the app.
+- **Nothing is backed up.** Uninstalling the app or losing the phone loses the favourites and settings.
+- **Everyone receives all traditions.** Choosing religions and more than two messages a day are not available yet.
+- **New teachings need an app update,** because they are stored inside the app.
+- **Seven Sikh quotations** have no page reference yet.
+
+## Testing status
+
+Last updated for version 1.0.0 on 1 January 2027. That a build succeeds does not show that the app is ready for the public.
+
+### Tested in development
+
+"Emulator" means a release build running on an Android 17 emulator. "Automatic" means `npm test`.
+
+| Feature | Automatic | Emulator |
+|---|---|---|
+| First start and use without the internet | | ✓ |
+| Updating from an older build keeps favourites, settings and bookings | | ✓ |
+| Database setup and loading the teachings | ✓ | ✓ |
+| The morning and night schedule, and variety between traditions | ✓ | ✓ |
+| Asking for notification permission, refusing it and allowing it later | | ✓ |
+| Booking notifications and changing their times | ✓ | ✓ |
+| Receiving a notification and opening its message with the app closed | | ✓ |
+| Notifications still booked after the phone restarts | | ✓ |
+| Favourites, appearance and language | ✓ | ✓ |
+| Large text | | ✓ |
+
+Both files build from a fresh copy of the project with the Option 2 tools. The `production` AAB has been built but not installed, and no build has been made with Expo's service.
+
+### Tested on a physical Android device
+
+Nothing yet.
+
+### Still needs testing
+
+- [ ] Installing and opening the app on a physical Android phone
+- [ ] Notifications arriving on time over several days, including overnight and while the phone is saving battery
+- [ ] Phones from brands that restrict background apps, such as Xiaomi, Oppo, Vivo, Huawei and Samsung
+- [ ] Sound, vibration, and silent and Do Not Disturb modes
+- [ ] An older phone, down to Android 7
+- [ ] The TalkBack screen reader
+- [ ] Travelling to another time zone, and a summer time change
+- [ ] A build from Expo's service, and installing it through Google Play's internal testing
+- [ ] Everything on an iPhone, where the app has never run
 
 ## Common problems
 
