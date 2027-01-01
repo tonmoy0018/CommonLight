@@ -1,7 +1,9 @@
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Card } from '@/components/card';
+import { LinkRow } from '@/components/link-row';
 import { NotificationSettingsSection } from '@/components/notification-settings';
 import { OptionRow } from '@/components/option-row';
 import { Screen } from '@/components/screen';
@@ -20,6 +22,7 @@ const APPEARANCE_LABELS: Record<AppearancePreference, string> = {
 
 export default function SettingsScreen() {
   const { preference, setPreference } = useTheme();
+  const router = useRouter();
 
   return (
     <Screen>
@@ -42,6 +45,27 @@ export default function SettingsScreen() {
         <AppText variant="caption" tone="textSecondary">
           Saved on this phone only.
         </AppText>
+      </View>
+
+      <View style={styles.section}>
+        <AppText variant="heading">More</AppText>
+        <Card style={styles.options}>
+          <LinkRow
+            icon="favourite"
+            label="Favourites"
+            onPress={() => router.navigate('/favourites')}
+          />
+          <LinkRow
+            icon="sources"
+            label="Sources and translations"
+            onPress={() => router.navigate('/sources')}
+          />
+          <LinkRow
+            icon="about"
+            label="About CommonLight"
+            onPress={() => router.navigate('/about')}
+          />
+        </Card>
       </View>
     </Screen>
   );

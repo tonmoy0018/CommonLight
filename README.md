@@ -15,8 +15,9 @@ The foundation is in place:
 - A full message screen with the quotation, source, translator, a short explanation and a favourite button
 - Layouts for phones and tablets, and for large text
 - Morning and night notifications, each with its own switch and time
+- Settings for notifications and appearance, a list of favourites, every source and translator, and information about the app
 
-Still to come: a list of favourites, and a monthly subscription for choosing which religions to hear from and how often notifications arrive.
+Still to come: a monthly subscription for choosing which religions to hear from and how often notifications arrive.
 
 ## What you need
 
@@ -67,7 +68,7 @@ npm run doctor
 ```
 
 - `typecheck` looks for coding mistakes.
-- `test` checks the teachings, the database, the schedule and the notification plan. It needs Node.js 22.18 or newer, 24, or 26.
+- `test` checks the teachings, the database, the schedule, the notification plan and the settings. It needs Node.js 22.18 or newer, 24, or 26.
 - `doctor` looks for incompatible packages and needs internet access.
 
 ## Where things are
@@ -78,6 +79,7 @@ npm run doctor
 | `src/app/_layout.tsx` | Starts the database and wraps every screen |
 | `src/app/(tabs)/` | The Today and Settings tabs |
 | `src/app/message/[id].tsx` | The full message screen |
+| `src/app/favourites.tsx`, `sources.tsx`, `about.tsx` | The screens opened from Settings |
 | `src/components/` | Reusable pieces such as cards, text and icons |
 | `src/constants/theme.ts` | Colours, spacing and text sizes |
 | `src/content/` | The teachings, translations and weekly plan |
@@ -86,7 +88,7 @@ npm run doctor
 | `src/services/` | Database setup, and reading and saving data |
 | `src/utils/` | Safe calculations with calendar dates |
 | `src/types/` | TypeScript descriptions of the app's data |
-| `tests/` | Automatic checks for the teachings, database, schedule and notifications |
+| `tests/` | Automatic checks for the teachings, database, schedule, notifications and settings |
 | `assets/images/` | Placeholder app icon, notification icon and splash image |
 | `app.json` | App name, ID, icon and other app settings |
 
@@ -152,6 +154,8 @@ To add a religion, also add it to `src/content/religions.ts` and `src/content/in
 - The app uses new teachings first. When all have been used, it picks the one whose nearest use is furthest away.
 - Days follow the phone's own date and time zone.
 - If someone chooses particular religions, today stays the same. From tomorrow, only the slots that no longer fit are replaced.
+
+Choosing religions has no screen yet, because it will be part of the paid version. `chooseReligions` in `src/services/religion-choice.ts` is ready for it: it saves the choice, updates the schedule and rebooks the notifications.
 
 The rules are in `src/services/schedule.ts` and `src/services/schedule-planner.ts`.
 

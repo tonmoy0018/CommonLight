@@ -93,7 +93,10 @@ export type MessageFilter = {
   favouritesOnly?: boolean;
 };
 
-/** Lists messages, narrowed by any mix of religion, slot and favourites. */
+/**
+ * Lists messages, narrowed by any mix of religion, slot and favourites. A list of
+ * favourites starts with the one added last.
+ */
 export async function getMessages(
   db: SQLiteDatabase,
   { religionIds, slot, favouritesOnly = false }: MessageFilter = {},
@@ -116,8 +119,12 @@ export async function getMessages(
   }
 
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  // Two favourites can share a time, and then the row number shows which is newer.
+  const order = favouritesOnly
+    ? 'f.created_at DESC, f.rowid DESC'
+    : 'r.position, m.slot, m.position';
   const rows = await db.getAllAsync<MessageRow>(
-    `${SELECT_MESSAGE} ${where} ORDER BY r.position, m.slot, m.position`,
+    `${SELECT_MESSAGE} ${where} ORDER BY ${order}`,
     values,
   );
   return rows.map(toMessage);

@@ -57,6 +57,18 @@ function RootNavigator() {
           name="message/[id]"
           options={{ headerShown: true, title: 'Message' }}
         />
+        <Stack.Screen
+          name="favourites"
+          options={{ headerShown: true, title: 'Favourites' }}
+        />
+        <Stack.Screen
+          name="sources"
+          options={{ headerShown: true, title: 'Sources' }}
+        />
+        <Stack.Screen
+          name="about"
+          options={{ headerShown: true, title: 'About' }}
+        />
       </Stack>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </>

@@ -8,6 +8,9 @@ const ICONS = {
   morning: { ios: 'sunrise', android: 'wb_twilight', web: 'wb_twilight' },
   night: { ios: 'bed.double', android: 'bed', web: 'bed' },
   favourite: { ios: 'heart', android: 'favorite', web: 'favorite' },
+  sources: { ios: 'book', android: 'menu_book', web: 'menu_book' },
+  about: { ios: 'info.circle', android: 'info', web: 'info' },
+  next: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 
