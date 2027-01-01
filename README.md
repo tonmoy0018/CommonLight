@@ -14,8 +14,9 @@ The foundation is in place:
 - A Today screen with the date and a morning and a night card
 - A full message screen with the quotation, source, translator, a short explanation and a favourite button
 - Layouts for phones and tablets, and for large text
+- Morning and night notifications, each with its own switch and time
 
-Still to come: a list of favourites, morning and night notifications at times the user chooses, and a monthly subscription for choosing which religions to hear from and how often notifications arrive.
+Still to come: a list of favourites, and a monthly subscription for choosing which religions to hear from and how often notifications arrive.
 
 ## What you need
 
@@ -66,7 +67,7 @@ npm run doctor
 ```
 
 - `typecheck` looks for coding mistakes.
-- `test` checks the teachings, the database and the schedule. It needs Node.js 22.18 or newer, 24, or 26.
+- `test` checks the teachings, the database, the schedule and the notification plan. It needs Node.js 22.18 or newer, 24, or 26.
 - `doctor` looks for incompatible packages and needs internet access.
 
 ## Where things are
@@ -85,8 +86,8 @@ npm run doctor
 | `src/services/` | Database setup, and reading and saving data |
 | `src/utils/` | Safe calculations with calendar dates |
 | `src/types/` | TypeScript descriptions of the app's data |
-| `tests/` | Automatic checks for the teachings, database and schedule |
-| `assets/images/` | Placeholder app icon and splash image |
+| `tests/` | Automatic checks for the teachings, database, schedule and notifications |
+| `assets/images/` | Placeholder app icon, notification icon and splash image |
 | `app.json` | App name, ID, icon and other app settings |
 
 ## Teachings and sources
@@ -153,6 +154,34 @@ To add a religion, also add it to `src/content/religions.ts` and `src/content/in
 - If someone chooses particular religions, today stays the same. From tomorrow, only the slots that no longer fit are replaced.
 
 The rules are in `src/services/schedule.ts` and `src/services/schedule-planner.ts`.
+
+## How notifications work
+
+- Both notifications are off until the user switches them on in Settings. Only then does the app ask for permission.
+- Each notification carries the message that the schedule has for that day, and tapping it opens the full message.
+- The app books the next 28 days with the phone. It tops them up, and corrects anything that has changed, whenever it opens.
+- Nothing is sent over the internet.
+
+### Limits set by the phone
+
+| Limit | What it means |
+|---|---|
+| An iPhone is known to keep only the next 64 waiting notifications per app | The app books 28 days, which is 56 at most |
+| Booked notifications run out | Someone who does not open the app for 28 days stops receiving them until they open it again |
+| Android saves battery | A message can arrive up to an hour late. Exact delivery needs a special permission, which the app does not ask for |
+| Some Android brands restrict apps in the background | Messages may be late or missing unless the user lifts the restriction in the phone's battery settings |
+| "Force stop" in Android's settings | Removes everything that is booked until the app is opened again |
+| Travel to another time zone | The times are corrected the next time the app is opened |
+| Silent and Do Not Disturb modes | The phone decides whether to show a message or play a sound |
+
+### Expo Go on Android
+
+Two faults in Expo Go 58.0.7 affect testing:
+
+- Notification channels do not work, so the app uses the default channel there.
+- Expo Go closes when a notification is tapped. Use a real build to test tapping.
+
+The code is in `src/services/notifications.ts` and `src/services/notification-planner.ts`.
 
 ## Changing the database
 

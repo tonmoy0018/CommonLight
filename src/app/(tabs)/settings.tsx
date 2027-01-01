@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Card } from '@/components/card';
+import { NotificationSettingsSection } from '@/components/notification-settings';
 import { OptionRow } from '@/components/option-row';
 import { Screen } from '@/components/screen';
 import { Spacing } from '@/constants/theme';
@@ -23,6 +24,8 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <AppText variant="title">Settings</AppText>
+
+      <NotificationSettingsSection />
 
       <View style={styles.section}>
         <AppText variant="heading">Appearance</AppText>

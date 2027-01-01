@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { DATABASE_NAME } from '@/constants/database';
+import { useNotifications } from '@/hooks/use-notifications';
 import { useTheme } from '@/hooks/use-theme';
 import { AppearanceProvider } from '@/providers/appearance-provider';
 import { initializeDatabase } from '@/services/database';
@@ -32,6 +33,7 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { colors, scheme } = useTheme();
+  useNotifications();
 
   useEffect(() => {
     SplashScreen.hide();
