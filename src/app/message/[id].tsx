@@ -8,37 +8,34 @@ import { Screen } from '@/components/screen';
 import { LoadingMessage, StateMessage } from '@/components/state-message';
 import { Spacing } from '@/constants/theme';
 import { useMessage } from '@/hooks/use-message';
+import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
-import type { Message, Slot } from '@/types/content';
-
-const SCREEN_TITLES: Record<Slot, string> = {
-  morning: 'Morning message',
-  night: 'Night message',
-};
+import type { Message } from '@/types/content';
 
 export default function MessageScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { text } = useLanguage();
   const result = useMessage(id);
 
   return (
     <Screen hasHeader>
       {result.status === 'loading' && (
-        <LoadingMessage label="Loading the message…" />
+        <LoadingMessage label={text.message.loading} />
       )}
       {result.status === 'error' && (
         <StateMessage
-          title="This message did not load"
-          text="Your saved data is still on this phone. Please try again."
-          actionLabel="Try again"
+          title={text.message.errorTitle}
+          text={text.common.dataIsSafe}
+          actionLabel={text.common.tryAgain}
           onAction={result.retry}
         />
       )}
       {result.status === 'missing' && (
         <StateMessage
-          title="Message not found"
-          text="This message is no longer in the app."
-          actionLabel="Go to today’s messages"
+          title={text.message.missingTitle}
+          text={text.message.missingText}
+          actionLabel={text.common.goToToday}
           onAction={() => router.dismissTo('/')}
         />
       )}
@@ -65,15 +62,16 @@ function MessageDetails({
   onToggleFavourite,
 }: MessageDetailsProps) {
   const { colors } = useTheme();
+  const { message: text, religions, slotMessages } = useLanguage().text;
   const panel = colors[message.slot];
 
   return (
     <>
-      <Stack.Screen options={{ title: SCREEN_TITLES[message.slot] }} />
+      <Stack.Screen options={{ title: slotMessages[message.slot] }} />
 
       <View style={styles.group}>
         <AppText variant="caption" tone="accent">
-          {message.religionName}
+          {religions[message.religionId] ?? message.religionName}
         </AppText>
         <AppText variant="title">{message.concept}</AppText>
       </View>
@@ -82,9 +80,7 @@ function MessageDetails({
         style={{ backgroundColor: panel.surface, borderColor: panel.border }}
       >
         <AppText variant="caption" tone="accent" panel={panel}>
-          {message.textKind === 'direct_quote'
-            ? 'Quotation'
-            : 'In our own words, not a quotation'}
+          {message.textKind === 'direct_quote' ? text.quotation : text.ownWords}
         </AppText>
         <AppText variant="quote" panel={panel}>
           {message.fullText}
@@ -95,42 +91,45 @@ function MessageDetails({
         <Button
           icon={message.isFavourite ? 'check' : 'favourite'}
           label={
-            message.isFavourite ? 'Saved to favourites' : 'Add to favourites'
+            message.isFavourite ? text.savedFavourite : text.addFavourite
           }
-          accessibilityLabel="Favourite"
+          accessibilityLabel={text.favouriteLabel}
           accessibilityState={{ selected: message.isFavourite }}
           onPress={onToggleFavourite}
         />
         {favouriteFailed && (
           <AppText accessibilityLiveRegion="polite" variant="caption">
-            Your favourite could not be saved. Please try again.
+            {text.favouriteFailed}
           </AppText>
         )}
       </View>
 
       <View style={styles.group}>
-        <AppText variant="heading">What it means</AppText>
+        <AppText variant="heading">{text.meaning}</AppText>
         <AppText>{message.explanation}</AppText>
       </View>
 
       <Card>
-        <Detail label="Source" value={message.sourceReference} />
+        <Detail label={text.source} value={message.sourceReference} />
         {message.translationTitle && (
-          <Detail label="Book" value={message.translationTitle} />
+          <Detail label={text.book} value={message.translationTitle} />
         )}
         {message.translatorName && (
-          <Detail label="Translator" value={message.translatorName} />
+          <Detail label={text.translator} value={message.translatorName} />
         )}
         {message.verificationStatus === 'needs_review' && (
           <Detail
-            label="Still being checked"
-            value={
-              message.verificationNote ??
-              'Part of this text or its source is not confirmed yet.'
-            }
+            label={text.beingChecked}
+            value={text.beingCheckedText}
           />
         )}
       </Card>
+
+      {text.languageNote !== '' && (
+        <AppText variant="caption" tone="textSecondary">
+          {text.languageNote}
+        </AppText>
+      )}
     </>
   );
 }

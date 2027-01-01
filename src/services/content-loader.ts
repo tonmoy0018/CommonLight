@@ -8,6 +8,8 @@ import {
   WEEKLY_PLAN,
 } from '@/content';
 import { saveMessage } from '@/services/messages';
+import { readSetting, writeSetting } from '@/services/settings';
+import { runTransaction } from '@/services/transactions';
 
 const VERSION_KEY = 'content_version';
 
@@ -16,14 +18,11 @@ const VERSION_KEY = 'content_version';
  * first launch and after an update that changed the content.
  */
 export async function loadContent(db: SQLiteDatabase): Promise<void> {
-  const saved = await db.getFirstAsync<{ value: string }>(
-    'SELECT value FROM settings WHERE key = ?',
-    [VERSION_KEY],
-  );
-  if (saved?.value === String(CONTENT_VERSION)) return;
-
   // All or nothing: a failure leaves the previous content untouched.
-  await db.withTransactionAsync(async () => {
+  await runTransaction(db, async () => {
+    const savedVersion = await readSetting(db, VERSION_KEY);
+    if (savedVersion === String(CONTENT_VERSION)) return;
+
     for (const [position, religion] of RELIGIONS.entries()) {
       await db.runAsync(
         `INSERT INTO religions (id, name, kind, position) VALUES (?, ?, ?, ?)
@@ -73,10 +72,6 @@ export async function loadContent(db: SQLiteDatabase): Promise<void> {
       [JSON.stringify(RELIGIONS.map((religion) => religion.id))],
     );
 
-    await db.runAsync(
-      `INSERT INTO settings (key, value) VALUES (?, ?)
-       ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
-      [VERSION_KEY, String(CONTENT_VERSION)],
-    );
+    await writeSetting(db, VERSION_KEY, String(CONTENT_VERSION));
   });
 }

@@ -6,32 +6,30 @@ import { Screen } from '@/components/screen';
 import { LoadingMessage, StateMessage } from '@/components/state-message';
 import { Spacing } from '@/constants/theme';
 import { useDatabaseRead } from '@/hooks/use-database-read';
+import { useLanguage } from '@/hooks/use-language';
 import { getSources } from '@/services/sources';
 import type { SourceGroup } from '@/types/sources';
 
 export default function SourcesScreen() {
   const sources = useDatabaseRead(getSources);
+  const { common, sources: text } = useLanguage().text;
 
   return (
     <Screen hasHeader>
       {sources.status === 'loading' && (
-        <LoadingMessage label="Loading the sources…" />
+        <LoadingMessage label={text.loading} />
       )}
       {sources.status === 'error' && (
         <StateMessage
-          title="The sources did not load"
-          text="Your saved data is still on this phone. Please try again."
-          actionLabel="Try again"
+          title={text.errorTitle}
+          text={common.dataIsSafe}
+          actionLabel={common.tryAgain}
           onAction={sources.retry}
         />
       )}
       {sources.status === 'ready' && (
         <>
-          <AppText>
-            Quotations are copied from the published books below. The short
-            messages and explanations are our own words. They have not been
-            reviewed by scholars of each tradition yet.
-          </AppText>
+          <AppText>{text.intro}</AppText>
           {sources.data.map((group) => (
             <SourceGroupCard key={group.religionId} group={group} />
           ))}
@@ -42,14 +40,17 @@ export default function SourcesScreen() {
 }
 
 function SourceGroupCard({ group }: { group: SourceGroup }) {
+  const { religions, sources: text } = useLanguage().text;
   return (
     <Card style={styles.card}>
-      <AppText variant="heading">{group.religionName}</AppText>
+      <AppText variant="heading">
+        {religions[group.religionId] ?? group.religionName}
+      </AppText>
       {group.books.map(({ id, title, translator, year }) => (
         <View key={id}>
           <AppText>{year ? `${title}, ${year}` : title}</AppText>
           <AppText variant="caption" tone="textSecondary">
-            {translator ? `Translator: ${translator}` : 'Written in English'}
+            {translator ? text.translator(translator) : text.writtenInEnglish}
           </AppText>
         </View>
       ))}

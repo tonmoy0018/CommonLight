@@ -15,7 +15,8 @@ The foundation is in place:
 - A full message screen with the quotation, source, translator, a short explanation and a favourite button
 - Layouts for phones and tablets, and for large text
 - Morning and night notifications, each with its own switch and time
-- Settings for notifications and appearance, a list of favourites, every source and translator, and information about the app
+- An interface in English and Bengali
+- Settings for notifications, language and appearance, a list of favourites, every source and translator, and information about the app
 
 Still to come: a monthly subscription for choosing which religions to hear from and how often notifications arrive.
 
@@ -68,7 +69,7 @@ npm run doctor
 ```
 
 - `typecheck` looks for coding mistakes.
-- `test` checks the teachings, the database, the schedule, the notification plan and the settings. It needs Node.js 22.18 or newer, 24, or 26.
+- `test` checks the teachings, the database, the schedule, the notification plan, the settings and the translations. It needs Node.js 22.18 or newer, 24, or 26.
 - `doctor` looks for incompatible packages and needs internet access.
 
 ## Where things are
@@ -83,6 +84,7 @@ npm run doctor
 | `src/components/` | Reusable pieces such as cards, text and icons |
 | `src/constants/theme.ts` | Colours, spacing and text sizes |
 | `src/content/` | The teachings, translations and weekly plan |
+| `src/i18n/` | Every word of the interface, in English and Bengali |
 | `src/hooks/` | Shared screen logic, such as reading the current colours |
 | `src/providers/` | Information shared with the whole app |
 | `src/services/` | Database setup, and reading and saving data |
@@ -187,9 +189,30 @@ Two faults in Expo Go 58.0.7 affect testing:
 
 The code is in `src/services/notifications.ts` and `src/services/notification-planner.ts`.
 
+## Languages
+
+The interface is in English and Bengali. Settings offers both, and "Match my phone" follows the phone's own language. If the phone uses neither, the app shows English.
+
+- **Translated:** menus, buttons, notes, error messages, religion names, dates and times.
+- **Kept in English:** quotations, source references, book titles and translators' names, exactly as published. The Bengali interface labels quotations as English.
+- **Not translated yet:** our own concepts, short messages and explanations. They need a translator who knows each tradition.
+
+Never add a machine translation of a quotation as if it were a published one. To show quotations in Bengali, use a published Bengali translation and name its translator.
+
+The Bengali interface should be read by a fluent speaker before release.
+
+### Changing or adding words
+
+1. Add the English words to `src/i18n/en.ts` and the Bengali ones to `src/i18n/bn.ts`. `npm run typecheck` fails if one is missing.
+2. Run `npm test`, which also checks that no English is left in the Bengali interface.
+
+To add another language, add its code to `src/types/language.ts` and to `supportedLocales` in `app.json`. Then create its file in `src/i18n/`, and follow the errors that `npm run typecheck` shows.
+
 ## Changing the database
 
 Table changes live in `src/services/database.ts`. Once a version of the app has been released, add a new entry to the end of the `MIGRATIONS` list instead of editing an old one. This keeps people's saved data safe.
+
+To save several changes together, use `runTransaction` from `src/services/transactions.ts`, never `withTransactionAsync` directly. SQLite allows one group of changes at a time, and two at once can stop the app from opening.
 
 ## Adding a package
 

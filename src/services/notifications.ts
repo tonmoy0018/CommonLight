@@ -3,6 +3,8 @@ import * as Notifications from 'expo-notifications';
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { Platform } from 'react-native';
 
+import { getText } from '@/i18n';
+import { getCurrentLanguage } from '@/services/language';
 import { findChanges, planNotifications } from '@/services/notification-planner';
 import type { NotificationAccess } from '@/types/notifications';
 
@@ -39,12 +41,14 @@ export async function getNotificationAccess(): Promise<NotificationAccess> {
 }
 
 /** Shows the phone's permission question if it still can, and returns the result. */
-export async function requestNotificationAccess(): Promise<NotificationAccess> {
+export async function requestNotificationAccess(
+  db: SQLiteDatabase,
+): Promise<NotificationAccess> {
   const access = await getNotificationAccess();
   if (access !== 'can_ask') return access;
 
   // Android only shows the question once the app has a channel.
-  await createChannel();
+  await createChannel(db);
   await Notifications.requestPermissionsAsync();
   return getNotificationAccess();
 }
@@ -67,7 +71,9 @@ export function syncNotifications(db: SQLiteDatabase): Promise<void> {
 async function updatePhone(db: SQLiteDatabase): Promise<void> {
   const now = new Date();
   const isAllowed = (await getNotificationAccess()) === 'allowed';
-  const planned = isAllowed ? await planNotifications(db, now) : [];
+  const planned = isAllowed
+    ? await planNotifications(db, now, getCurrentLanguage(db))
+    : [];
   const booked = await Notifications.getAllScheduledNotificationsAsync();
   const { idsToCancel, toBook } = findChanges(
     planned,
@@ -78,7 +84,7 @@ async function updatePhone(db: SQLiteDatabase): Promise<void> {
   for (const id of idsToCancel) {
     await Notifications.cancelScheduledNotificationAsync(id);
   }
-  if (toBook.length > 0) await createChannel();
+  if (toBook.length > 0) await createChannel(db);
   for (const { id, messageId, title, body, fireAt } of toBook) {
     await Notifications.scheduleNotificationAsync({
       identifier: id,
@@ -110,10 +116,11 @@ export function onNotificationTap(open: (messageId: string) => void) {
   return Notifications.addNotificationResponseReceivedListener(handle);
 }
 
-async function createChannel(): Promise<void> {
+/** Creates the channel, or updates its name after a change of language. */
+async function createChannel(db: SQLiteDatabase): Promise<void> {
   if (!USES_CHANNELS) return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: 'Daily messages',
+    name: getText(getCurrentLanguage(db)).notifications.channelName,
     importance: Notifications.AndroidImportance.HIGH,
   });
 }

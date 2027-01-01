@@ -1,5 +1,6 @@
 import type { TextStyle } from 'react-native';
 
+import type { Language } from '@/types/language';
 import type { ColorScheme, ThemeColors } from '@/types/theme';
 
 export const Colors: Record<ColorScheme, ThemeColors> = {
@@ -85,5 +86,8 @@ export const Typography = {
   body: { fontSize: 17, lineHeight: 26, fontWeight: '400' },
   caption: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
 } as const satisfies Record<string, TextStyle>;
+
+/** Bengali letters reach higher than Latin ones, and short lines cut them off. */
+export const LINE_HEIGHT_SCALE: Record<Language, number> = { en: 1, bn: 1.4 };
 
 export type TypographyVariant = keyof typeof Typography;

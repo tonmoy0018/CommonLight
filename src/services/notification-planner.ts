@@ -1,9 +1,11 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { CONTENT_VERSION } from '@/content';
+import { getText } from '@/i18n';
 import { getMessages } from '@/services/messages';
 import { getNotificationSettings } from '@/services/notification-settings';
 import { ensureSchedule, getSchedule } from '@/services/schedule';
+import type { Language } from '@/types/language';
 import type { DateKey } from '@/types/schedule';
 import type { TimeOfDay } from '@/types/notifications';
 import { addDays, toDateKey } from '@/utils/local-date';
@@ -27,6 +29,7 @@ export type PlannedNotification = {
 export async function planNotifications(
   db: SQLiteDatabase,
   now: Date,
+  language: Language,
 ): Promise<PlannedNotification[]> {
   const settings = await getNotificationSettings(db);
   if (!settings.morning.enabled && !settings.night.enabled) return [];
@@ -38,6 +41,7 @@ export async function planNotifications(
     today,
     addDays(today, NOTIFICATION_DAYS - 1),
   );
+  const { religions } = getText(language);
   const messages = new Map((await getMessages(db)).map((m) => [m.id, m]));
 
   return schedule.flatMap(({ date, slot, messageId }) => {
@@ -46,10 +50,18 @@ export async function planNotifications(
     if (!enabled || !message) return [];
 
     const fireAt = toMoment(date, time);
+    const religionName =
+      religions[message.religionId] ?? message.religionName;
     return {
-      id: [slot, fireAt.getTime(), messageId, `v${CONTENT_VERSION}`].join('|'),
+      id: [
+        slot,
+        fireAt.getTime(),
+        messageId,
+        `v${CONTENT_VERSION}`,
+        language,
+      ].join('|'),
       messageId,
-      title: `${message.religionName} · ${message.concept}`,
+      title: `${religionName} · ${message.concept}`,
       // The source comes last because a phone with little room cuts the end.
       body: `${message.shortMessage}\n${message.sourceReference}`,
       fireAt,

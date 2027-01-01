@@ -13,9 +13,11 @@ import {
 } from '@/constants/theme';
 import { useDailyMessages } from '@/hooks/use-daily-messages';
 import { useDayPart } from '@/hooks/use-day-part';
+import { useLanguage } from '@/hooks/use-language';
 import type { DailyMessages } from '@/types/schedule';
 
 export default function TodayScreen() {
+  const { text } = useLanguage();
   const { greeting, dateKey, dateLabel } = useDayPart();
   const daily = useDailyMessages(dateKey);
   const isWide = useWindowDimensions().width >= WIDE_LAYOUT_WIDTH;
@@ -30,13 +32,13 @@ export default function TodayScreen() {
       </View>
 
       {daily.status === 'loading' && (
-        <LoadingMessage label="Loading today’s messages…" />
+        <LoadingMessage label={text.today.loading} />
       )}
       {daily.status === 'error' && (
         <StateMessage
-          title="Today’s messages did not load"
-          text="Your saved data is still on this phone. Please try again."
-          actionLabel="Try again"
+          title={text.today.errorTitle}
+          text={text.common.dataIsSafe}
+          actionLabel={text.common.tryAgain}
           onAction={daily.retry}
         />
       )}
@@ -59,13 +61,14 @@ type TodaysMessagesProps = {
 
 function TodaysMessages({ messages, isWide, onRetry }: TodaysMessagesProps) {
   const router = useRouter();
+  const { text } = useLanguage();
 
   if (!messages.morning && !messages.night) {
     return (
       <StateMessage
-        title="No messages for today"
-        text="There is nothing planned for today yet."
-        actionLabel="Check again"
+        title={text.today.emptyTitle}
+        text={text.today.emptyText}
+        actionLabel={text.today.checkAgain}
         onAction={onRetry}
       />
     );

@@ -5,9 +5,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { DATABASE_NAME } from '@/constants/database';
+import { useLanguage } from '@/hooks/use-language';
 import { useNotifications } from '@/hooks/use-notifications';
 import { useTheme } from '@/hooks/use-theme';
 import { AppearanceProvider } from '@/providers/appearance-provider';
+import { LanguageProvider } from '@/providers/language-provider';
 import { initializeDatabase } from '@/services/database';
 
 // Expo Router shows this if a screen, or the database, fails to load.
@@ -24,15 +26,18 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   return (
     <SQLiteProvider databaseName={DATABASE_NAME} onInit={initializeDatabase}>
-      <AppearanceProvider>
-        <RootNavigator />
-      </AppearanceProvider>
+      <LanguageProvider>
+        <AppearanceProvider>
+          <RootNavigator />
+        </AppearanceProvider>
+      </LanguageProvider>
     </SQLiteProvider>
   );
 }
 
 function RootNavigator() {
   const { colors, scheme } = useTheme();
+  const { text } = useLanguage();
   useNotifications();
 
   useEffect(() => {
@@ -55,19 +60,19 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="message/[id]"
-          options={{ headerShown: true, title: 'Message' }}
+          options={{ headerShown: true, title: text.message.title }}
         />
         <Stack.Screen
           name="favourites"
-          options={{ headerShown: true, title: 'Favourites' }}
+          options={{ headerShown: true, title: text.favourites.title }}
         />
         <Stack.Screen
           name="sources"
-          options={{ headerShown: true, title: 'Sources' }}
+          options={{ headerShown: true, title: text.sources.title }}
         />
         <Stack.Screen
           name="about"
-          options={{ headerShown: true, title: 'About' }}
+          options={{ headerShown: true, title: text.about.title }}
         />
       </Stack>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />

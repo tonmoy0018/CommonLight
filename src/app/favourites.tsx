@@ -9,6 +9,7 @@ import { Screen } from '@/components/screen';
 import { LoadingMessage, StateMessage } from '@/components/state-message';
 import { Spacing } from '@/constants/theme';
 import { useDatabaseRead } from '@/hooks/use-database-read';
+import { useLanguage } from '@/hooks/use-language';
 import { setFavourite } from '@/services/favourites';
 import { getMessages } from '@/services/messages';
 import type { Message } from '@/types/content';
@@ -20,6 +21,7 @@ export default function FavouritesScreen() {
   const db = useSQLiteContext();
   const router = useRouter();
   const favourites = useDatabaseRead(readFavourites);
+  const { common, favourites: text } = useLanguage().text;
 
   /** A removed message stays on the page, so a mistake is easy to undo. */
   async function toggle(message: Message) {
@@ -34,28 +36,28 @@ export default function FavouritesScreen() {
       );
     } catch (error) {
       console.error('Could not save the favourite', error);
-      Alert.alert('Not saved', 'Your change could not be saved.');
+      Alert.alert(text.notSavedTitle, text.notSavedText);
     }
   }
 
   return (
     <Screen hasHeader>
       {favourites.status === 'loading' && (
-        <LoadingMessage label="Loading your favourites…" />
+        <LoadingMessage label={text.loading} />
       )}
       {favourites.status === 'error' && (
         <StateMessage
-          title="Your favourites did not load"
-          text="They are still saved on this phone. Please try again."
-          actionLabel="Try again"
+          title={text.errorTitle}
+          text={common.dataIsSafe}
+          actionLabel={common.tryAgain}
           onAction={favourites.retry}
         />
       )}
       {favourites.status === 'ready' && favourites.data.length === 0 && (
         <StateMessage
-          title="No favourites yet"
-          text="Open a message and tap “Add to favourites” to keep it here."
-          actionLabel="Go to today’s messages"
+          title={text.emptyTitle}
+          text={text.emptyText}
+          actionLabel={common.goToToday}
           onAction={() => router.dismissTo('/')}
         />
       )}
@@ -85,12 +87,13 @@ type FavouriteCardProps = {
 
 function FavouriteCard({ message, onOpen, onToggle }: FavouriteCardProps) {
   const { concept, isFavourite } = message;
+  const { favourites: text, religions } = useLanguage().text;
 
   return (
     <Card>
       <View style={[styles.text, !isFavourite && styles.removed]}>
         <AppText variant="caption" tone="accent">
-          {message.religionName}
+          {religions[message.religionId] ?? message.religionName}
         </AppText>
         <AppText variant="heading">{concept}</AppText>
         <AppText>{message.shortMessage}</AppText>
@@ -101,17 +104,17 @@ function FavouriteCard({ message, onOpen, onToggle }: FavouriteCardProps) {
       <View style={styles.actions}>
         {isFavourite && (
           <Button
-            label="Read"
-            accessibilityLabel={`Read ${concept}`}
+            label={text.read}
+            accessibilityLabel={text.readLabel(concept)}
             onPress={onOpen}
           />
         )}
         <Button
-          label={isFavourite ? 'Remove' : 'Removed. Add back'}
+          label={isFavourite ? text.remove : text.addBack}
           accessibilityLabel={
             isFavourite
-              ? `Remove ${concept} from favourites`
-              : `Add ${concept} back to favourites`
+              ? text.removeLabel(concept)
+              : text.addBackLabel(concept)
           }
           onPress={onToggle}
         />

@@ -6,7 +6,8 @@ const sourceFolder = new URL('../../src/', import.meta.url);
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (!specifier.startsWith('@/')) return nextResolve(specifier, context);
-    const path = specifier === '@/content' ? 'content/index' : specifier.slice(2);
+    const name = specifier.slice(2);
+    const path = ['content', 'i18n'].includes(name) ? `${name}/index` : name;
     return nextResolve(new URL(`${path}.ts`, sourceFolder).href, context);
   },
 });

@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { useLanguage } from '@/hooks/use-language';
 import { toDateKey } from '@/utils/local-date';
 
 const ONE_MINUTE = 60_000;
 
-function getGreeting(hour: number) {
-  if (hour >= 5 && hour < 12) return 'Good morning';
-  if (hour >= 12 && hour < 17) return 'Good afternoon';
-  return 'Good evening';
+function getPartOfDay(hour: number) {
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 17) return 'afternoon';
+  return 'evening';
 }
 
 /** Returns a greeting and today's date, kept current while the app is open. */
 export function useDayPart() {
+  const { text, locale } = useLanguage();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -29,9 +31,9 @@ export function useDayPart() {
   }, []);
 
   return {
-    greeting: getGreeting(now.getHours()),
+    greeting: text.today.greetings[getPartOfDay(now.getHours())],
     dateKey: toDateKey(now),
-    dateLabel: now.toLocaleDateString(undefined, {
+    dateLabel: now.toLocaleDateString(locale, {
       weekday: 'long',
       day: 'numeric',
       month: 'long',

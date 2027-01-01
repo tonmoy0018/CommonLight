@@ -2,6 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, type ReactNode, useState } from 'react';
 import { Alert, useColorScheme } from 'react-native';
 
+import { useLanguage } from '@/hooks/use-language';
 import {
   getAppearancePreference,
   saveAppearancePreference,
@@ -22,6 +23,7 @@ export const AppearanceContext = createContext<AppearanceContextValue | null>(
 /** Shares the chosen appearance with every screen and saves changes to SQLite. */
 export function AppearanceProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
+  const { settings: text } = useLanguage().text;
   const phoneScheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const [preference, setPreferenceState] = useState(() =>
     getAppearancePreference(db),
@@ -35,7 +37,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Could not save the appearance setting', error);
       setPreferenceState(previous);
-      Alert.alert('Not saved', 'Your appearance choice could not be saved.');
+      Alert.alert(text.notSavedTitle, text.appearanceNotSaved);
     }
   }
 

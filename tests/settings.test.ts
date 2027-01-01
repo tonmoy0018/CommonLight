@@ -60,12 +60,12 @@ test('choosing religions changes the booked notifications from tomorrow', async 
   for (const slot of ['morning', 'night'] as const) {
     await saveNotificationSetting(db, slot, { enabled: true, time: '23:59' });
   }
-  const before = await planNotifications(db, now);
+  const before = await planNotifications(db, now, 'en');
 
   const chosen = ['hinduism', 'islam', 'taoism'];
   await changeSchedulePreferences(db, { religionIds: chosen }, today);
 
-  const after = await planNotifications(db, now);
+  const after = await planNotifications(db, now, 'en');
   const { idsToCancel, toBook } = findChanges(
     after,
     before.map((item) => item.id),

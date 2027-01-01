@@ -44,6 +44,15 @@
           "color": "#3F6B62",
           "enableRemoteNotifications": false
         }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": ["en", "bn"],
+            "android": ["en", "bn"]
+          }
+        }
       ]
     ],
     "experiments": {

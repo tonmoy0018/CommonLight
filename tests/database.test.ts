@@ -13,8 +13,12 @@ import {
   getReligions,
   saveMessage,
 } from '@/services/messages';
+import { ensureSchedule, getSchedule } from '@/services/schedule';
 import type { NewMessage } from '@/types/content';
-import { createTestDatabase } from './helpers/test-database.ts';
+import {
+  createSharedTestDatabases,
+  createTestDatabase,
+} from './helpers/test-database.ts';
 
 let db: SQLiteDatabase;
 
@@ -145,4 +149,25 @@ test('a failed load leaves no half-finished content', async () => {
   });
   await assert.rejects(initializeDatabase(broken), /disk full/);
   assert.equal(await countMessages(broken), 0);
+});
+
+test('a screen that restarts while the app is starting does not clash', async () => {
+  const [oldScreen, newScreen] = createSharedTestDatabases();
+  await Promise.all([
+    initializeDatabase(oldScreen),
+    initializeDatabase(newScreen),
+  ]);
+  assert.equal(await countMessages(newScreen), MESSAGES.length);
+});
+
+test('a screen that restarts during an update does not clash', async () => {
+  const [oldScreen, newScreen] = createSharedTestDatabases();
+  await initializeDatabase(oldScreen);
+  await oldScreen.runAsync('DELETE FROM scheduled_messages');
+  await Promise.all([
+    ensureSchedule(oldScreen, '2027-01-01'),
+    initializeDatabase(newScreen),
+    ensureSchedule(oldScreen, '2027-01-02'),
+  ]);
+  assert.equal((await getSchedule(newScreen, '2027-01-01', '2027-01-31')).length, 62);
 });

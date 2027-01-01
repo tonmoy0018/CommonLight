@@ -6,38 +6,30 @@ import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { TimeRow } from '@/components/time-row';
 import { Spacing } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { useTheme } from '@/hooks/use-theme';
 import type { Slot } from '@/types/content';
 import type { SlotSetting } from '@/types/notifications';
 
-const SLOT_LABELS: Record<Slot, string> = {
-  morning: 'Morning message',
-  night: 'Night message',
-};
-
 /** The notification part of the Settings tab. */
 export function NotificationSettingsSection() {
   const { settings, access, changeSlot, allowNotifications } =
     useNotificationSettings();
+  const { notifications: text } = useLanguage().text;
   if (!settings) return null;
 
   const isAnyOn = settings.morning.enabled || settings.night.enabled;
 
   return (
     <View style={styles.section}>
-      <AppText variant="heading">Notifications</AppText>
+      <AppText variant="heading">{text.title}</AppText>
 
       {isAnyOn && access !== 'allowed' && (
         <Card accessibilityLiveRegion="polite">
-          <AppText>
-            Your phone is not allowing notifications from this app, so none will
-            arrive.
-          </AppText>
+          <AppText>{text.blockedText}</AppText>
           <Button
-            label={
-              access === 'blocked' ? 'Open phone settings' : 'Allow notifications'
-            }
+            label={access === 'blocked' ? text.openSettings : text.allow}
             onPress={() => void allowNotifications()}
           />
         </Card>
@@ -53,9 +45,8 @@ export function NotificationSettingsSection() {
       ))}
 
       <AppText variant="caption" tone="textSecondary">
-        {Platform.OS === 'android' &&
-          'To save battery, your phone may deliver a message up to an hour late. '}
-        Open the app at least once every four weeks to keep messages coming.
+        {Platform.OS === 'android' && `${text.lateNote} `}
+        {text.openAppNote}
       </AppText>
     </View>
   );
@@ -69,7 +60,8 @@ type SlotCardProps = {
 
 function SlotCard({ slot, setting, onChange }: SlotCardProps) {
   const { colors } = useTheme();
-  const label = SLOT_LABELS[slot];
+  const { notifications: text, slotMessages } = useLanguage().text;
+  const label = slotMessages[slot];
 
   return (
     <Card style={styles.card}>
@@ -86,8 +78,8 @@ function SlotCard({ slot, setting, onChange }: SlotCardProps) {
         />
       </View>
       <TimeRow
-        label="Time"
-        accessibilityLabel={`${label} time`}
+        label={text.time}
+        accessibilityLabel={text.timeLabel[slot]}
         time={setting.time}
         onChange={(time) => onChange({ time })}
       />

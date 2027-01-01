@@ -3,6 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { getMessageById, getReligions } from '@/services/messages';
 import { planWeek } from '@/services/schedule-planner';
 import { readSetting, writeSetting } from '@/services/settings';
+import { runTransaction } from '@/services/transactions';
 import type { Slot, WeeklyPlanEntry } from '@/types/content';
 import type {
   DailyMessages,
@@ -27,7 +28,7 @@ export function ensureSchedule(
   db: SQLiteDatabase,
   today: DateKey,
 ): Promise<void> {
-  return updateInTurn(db, async () => {
+  return runTransaction(db, async () => {
     await removeSlotsThatNoLongerFit(db, today);
     await fillMissingSlots(db, today);
   });
@@ -58,7 +59,7 @@ export async function changeSchedulePreferences(
 ): Promise<void> {
   const religionIds = await checkReligions(db, preferences.religionIds);
 
-  await updateInTurn(db, async () => {
+  await runTransaction(db, async () => {
     // Complete today first, so that today still follows the old preferences.
     await fillMissingSlots(db, today);
     await writeSetting(db, RELIGIONS_KEY, JSON.stringify(religionIds));
@@ -216,19 +217,4 @@ async function checkReligions(
     throw new RangeError('Choose at least one religion');
   }
   return ordered.length === knownIds.length ? null : ordered;
-}
-
-const pendingUpdates = new WeakMap<SQLiteDatabase, Promise<void>>();
-
-/** Runs schedule updates one after another, each fully saved or fully undone. */
-function updateInTurn(
-  db: SQLiteDatabase,
-  task: () => Promise<void>,
-): Promise<void> {
-  const previous = pendingUpdates.get(db) ?? Promise.resolve();
-  const current = previous
-    .catch(() => undefined) // An earlier failure must not block this update.
-    .then(() => db.withTransactionAsync(task));
-  pendingUpdates.set(db, current);
-  return current;
 }

@@ -5,13 +5,9 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { Spacing } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import type { Message, Slot } from '@/types/content';
-
-const SLOT_LABELS: Record<Slot, string> = {
-  morning: 'Morning',
-  night: 'Night',
-};
 
 type MessageCardProps = {
   slot: Slot;
@@ -23,7 +19,7 @@ type MessageCardProps = {
 export function MessageCard({ slot, message, onOpen }: MessageCardProps) {
   const { colors } = useTheme();
   const panel = colors[slot];
-  const label = SLOT_LABELS[slot];
+  const { text } = useLanguage();
 
   return (
     // Screen readers use the button inside, so the card itself stays silent.
@@ -42,11 +38,11 @@ export function MessageCard({ slot, message, onOpen }: MessageCardProps) {
         <View style={styles.label}>
           <Icon name={slot} color={panel.accent} size={20} />
           <AppText variant="caption" tone="accent" panel={panel}>
-            {label}
+            {text.slots[slot]}
           </AppText>
         </View>
         <AppText variant="caption" tone="textSecondary" panel={panel}>
-          {message.religionName}
+          {text.religions[message.religionId] ?? message.religionName}
         </AppText>
         <AppText variant="heading" panel={panel}>
           {message.concept}
@@ -57,8 +53,8 @@ export function MessageCard({ slot, message, onOpen }: MessageCardProps) {
         </AppText>
         <View style={styles.action}>
           <Button
-            label="Read full message"
-            accessibilityLabel={`Read full ${slot} message`}
+            label={text.today.readFull}
+            accessibilityLabel={text.today.readFullLabel[slot]}
             panel={panel}
             onPress={onOpen}
           />

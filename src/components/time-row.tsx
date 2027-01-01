@@ -5,6 +5,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Spacing } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import type { TimeOfDay } from '@/types/notifications';
 
@@ -24,6 +25,7 @@ export function TimeRow({
   onChange,
 }: TimeRowProps) {
   const { colors, scheme } = useTheme();
+  const { locale, uses24HourClock } = useLanguage();
   const value = toDate(time);
   const save = (_event: unknown, chosen: Date) => onChange(toTimeOfDay(chosen));
 
@@ -44,9 +46,10 @@ export function TimeRow({
     );
   }
 
-  const timeText = value.toLocaleTimeString(undefined, {
+  const timeText = value.toLocaleTimeString(locale, {
     hour: 'numeric',
     minute: '2-digit',
+    hour12: !uses24HourClock,
   });
 
   return (
@@ -57,7 +60,7 @@ export function TimeRow({
         DateTimePickerAndroid.open({
           mode: 'time',
           value,
-          is24Hour: usesTwentyFourHours(),
+          is24Hour: uses24HourClock,
           onValueChange: save,
         })
       }
@@ -81,14 +84,6 @@ function toTimeOfDay(date: Date): TimeOfDay {
   return [date.getHours(), date.getMinutes()]
     .map((part) => String(part).padStart(2, '0'))
     .join(':');
-}
-
-/** Matches the picker to the way the time is written on the screen. */
-function usesTwentyFourHours(): boolean {
-  const { hour12 } = new Intl.DateTimeFormat(undefined, {
-    hour: 'numeric',
-  }).resolvedOptions();
-  return hour12 === false;
 }
 
 const styles = StyleSheet.create({

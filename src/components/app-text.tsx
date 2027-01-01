@@ -1,6 +1,11 @@
 import { Text, type TextProps } from 'react-native';
 
-import { Typography, type TypographyVariant } from '@/constants/theme';
+import {
+  LINE_HEIGHT_SCALE,
+  Typography,
+  type TypographyVariant,
+} from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import type { PanelColors } from '@/types/theme';
 
@@ -20,12 +25,21 @@ export function AppText({
   ...rest
 }: AppTextProps) {
   const { colors } = useTheme();
+  const { language } = useLanguage();
+  const typography = Typography[variant];
   const isHeading = variant === 'title' || variant === 'heading';
 
   return (
     <Text
       accessibilityRole={isHeading ? 'header' : undefined}
-      style={[Typography[variant], { color: (panel ?? colors)[tone] }, style]}
+      style={[
+        typography,
+        {
+          color: (panel ?? colors)[tone],
+          lineHeight: typography.lineHeight * LINE_HEIGHT_SCALE[language],
+        },
+        style,
+      ]}
       {...rest}
     />
   );

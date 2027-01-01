@@ -2,6 +2,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, AppState, Linking } from 'react-native';
 
+import { useLanguage } from '@/hooks/use-language';
 import {
   getNotificationSettings,
   saveNotificationSetting,
@@ -21,6 +22,7 @@ import type {
 /** Reads and changes the notification settings. Settings are null while loading. */
 export function useNotificationSettings() {
   const db = useSQLiteContext();
+  const { notifications: text, settings: settingsText } = useLanguage().text;
   const [settings, setSettings] = useState<NotificationSettings | null>(null);
   const [access, setAccess] = useState<NotificationAccess>('allowed');
 
@@ -61,20 +63,17 @@ export function useNotificationSettings() {
     } catch (error) {
       console.error('Could not save the notification setting', error);
       setSettings((all) => all && { ...all, [slot]: previous });
-      Alert.alert('Not saved', 'Your notification choice could not be saved.');
+      Alert.alert(settingsText.notSavedTitle, text.notSavedText);
       return;
     }
 
     try {
       // Ask only when someone switches a notification on, so the reason is clear.
-      if (change.enabled) setAccess(await requestNotificationAccess());
+      if (change.enabled) setAccess(await requestNotificationAccess(db));
       await syncNotifications(db);
     } catch (error) {
       console.error('Could not update the notifications', error);
-      Alert.alert(
-        'Notifications not updated',
-        'Your choice is saved. Please close the app and open it again to finish.',
-      );
+      Alert.alert(text.notUpdatedTitle, text.notUpdatedText);
     }
   }
 
@@ -85,14 +84,11 @@ export function useNotificationSettings() {
         await Linking.openSettings();
         return;
       }
-      setAccess(await requestNotificationAccess());
+      setAccess(await requestNotificationAccess(db));
       await syncNotifications(db);
     } catch (error) {
       console.error('Could not ask for permission', error);
-      Alert.alert(
-        'Something went wrong',
-        'Please allow notifications for this app in your phone’s settings.',
-      );
+      Alert.alert(text.permissionFailedTitle, text.permissionFailedText);
     }
   }
 

@@ -8,61 +8,87 @@ import { NotificationSettingsSection } from '@/components/notification-settings'
 import { OptionRow } from '@/components/option-row';
 import { Screen } from '@/components/screen';
 import { Spacing } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
-import {
-  APPEARANCE_PREFERENCES,
-  type AppearancePreference,
-} from '@/types/settings';
+import { type Language, LANGUAGE_PREFERENCES } from '@/types/language';
+import { APPEARANCE_PREFERENCES } from '@/types/settings';
 
-const APPEARANCE_LABELS: Record<AppearancePreference, string> = {
-  system: 'Match my phone',
-  light: 'Light',
-  dark: 'Dark',
+/** Each language is written in its own words, so anyone can find theirs. */
+const LANGUAGE_NAMES: Record<Language, string> = {
+  en: 'English',
+  bn: 'বাংলা',
 };
 
 export default function SettingsScreen() {
   const { preference, setPreference } = useTheme();
+  const language = useLanguage();
+  const text = language.text.settings;
   const router = useRouter();
+
+  const appearanceLabels = {
+    system: text.matchPhone,
+    light: text.light,
+    dark: text.dark,
+  };
 
   return (
     <Screen>
-      <AppText variant="title">Settings</AppText>
+      <AppText variant="title">{text.title}</AppText>
 
       <NotificationSettingsSection />
 
       <View style={styles.section}>
-        <AppText variant="heading">Appearance</AppText>
+        <AppText variant="heading">{text.language}</AppText>
+        <Card accessibilityRole="radiogroup" style={styles.options}>
+          {LANGUAGE_PREFERENCES.map((option) => (
+            <OptionRow
+              key={option}
+              label={
+                option === 'system' ? text.matchPhone : LANGUAGE_NAMES[option]
+              }
+              selected={option === language.preference}
+              onPress={() => void language.setPreference(option)}
+            />
+          ))}
+        </Card>
+        <AppText variant="caption" tone="textSecondary">
+          {text.languageNote}
+        </AppText>
+      </View>
+
+      <View style={styles.section}>
+        <AppText variant="heading">{text.appearance}</AppText>
         <Card accessibilityRole="radiogroup" style={styles.options}>
           {APPEARANCE_PREFERENCES.map((option) => (
             <OptionRow
               key={option}
-              label={APPEARANCE_LABELS[option]}
+              label={appearanceLabels[option]}
               selected={option === preference}
               onPress={() => void setPreference(option)}
             />
           ))}
         </Card>
         <AppText variant="caption" tone="textSecondary">
-          Saved on this phone only.
+          {text.savedOnPhone}
         </AppText>
       </View>
 
       <View style={styles.section}>
-        <AppText variant="heading">More</AppText>
+        <AppText variant="heading">{text.more}</AppText>
         <Card style={styles.options}>
           <LinkRow
             icon="favourite"
-            label="Favourites"
+            label={language.text.favourites.title}
             onPress={() => router.navigate('/favourites')}
           />
           <LinkRow
             icon="sources"
-            label="Sources and translations"
+            label={text.sourcesLink}
             onPress={() => router.navigate('/sources')}
           />
           <LinkRow
             icon="about"
-            label="About CommonLight"
+            label={text.aboutLink}
             onPress={() => router.navigate('/about')}
           />
         </Card>

@@ -2,6 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { loadContent } from '@/services/content-loader';
 import { ensureSchedule } from '@/services/schedule';
+import { runTransaction } from '@/services/transactions';
 import { toDateKey } from '@/utils/local-date';
 
 /**
@@ -86,15 +87,14 @@ export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
 
 /** Creates the tables on first launch and updates them after app upgrades. */
 async function migrateDatabase(db: SQLiteDatabase): Promise<void> {
-  const row = await db.getFirstAsync<{ user_version: number }>(
-    'PRAGMA user_version',
-  );
-  const appliedCount = row?.user_version ?? 0;
-
-  for (let index = appliedCount; index < MIGRATIONS.length; index += 1) {
+  for (const [index, change] of MIGRATIONS.entries()) {
     // A transaction means a failed change is undone instead of half-applied.
-    await db.withTransactionAsync(async () => {
-      await db.execAsync(MIGRATIONS[index]);
+    await runTransaction(db, async () => {
+      const row = await db.getFirstAsync<{ user_version: number }>(
+        'PRAGMA user_version',
+      );
+      if ((row?.user_version ?? 0) > index) return;
+      await db.execAsync(change);
       await db.execAsync(`PRAGMA user_version = ${index + 1}`);
     });
   }
