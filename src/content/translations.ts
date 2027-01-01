@@ -177,4 +177,25 @@ export const TRANSLATIONS: Translation[] = [
     year: null,
     language: 'en',
   },
+  {
+    id: 'johnston-yoga',
+    title: 'The Yoga Sutras of Patanjali',
+    translator: 'Charles Johnston',
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'jps-tanakh',
+    title: 'The Holy Scriptures (Jewish Publication Society)',
+    translator: 'Jewish Publication Society',
+    year: 1917,
+    language: 'en',
+  },
+  {
+    id: 'trotter-pensees',
+    title: 'Pascal’s Pensées',
+    translator: 'W. F. Trotter',
+    year: null,
+    language: 'en',
+  },
 ];

@@ -367,4 +367,243 @@ export const PHILOSOPHY_MESSAGES: MessageContent[] = [
     verificationStatus: 'text_checked',
     verificationNote: null,
   },
+  {
+    id: 'philosophy-nietzsche-dancing-star',
+    slot: 'morning',
+    concept: 'Creativity from chaos',
+    shortMessage: 'Out of confusion, something bright can be born.',
+    fullText:
+      'one must still have chaos in one, to give birth to a dancing star.',
+    textKind: 'direct_quote',
+    sourceReference:
+      'Friedrich Nietzsche, Thus Spake Zarathustra, Prologue 5 (excerpt)',
+    translationId: 'common-zarathustra',
+    explanation:
+      'Nietzsche’s character Zarathustra says this to a crowd. Inner disorder is not always a problem. It can be where new ideas come from.',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-emerson-enthusiasm',
+    slot: 'morning',
+    concept: 'Enthusiasm',
+    shortMessage: 'Bring some enthusiasm to what you do today.',
+    fullText: 'Nothing great was ever achieved without enthusiasm.',
+    textKind: 'direct_quote',
+    sourceReference: 'Ralph Waldo Emerson, Circles (excerpt)',
+    translationId: 'emerson-essays',
+    explanation:
+      'Skill and planning help, but energy and love for the work carry it forward. What makes you feel truly alive?',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-emerson-trust-yourself',
+    slot: 'morning',
+    concept: 'Self-trust',
+    shortMessage: 'Trust yourself.',
+    fullText: 'Trust thyself: every heart vibrates to that iron string.',
+    textKind: 'direct_quote',
+    sourceReference: 'Ralph Waldo Emerson, Self-Reliance (excerpt)',
+    translationId: 'emerson-essays',
+    explanation:
+      'Emerson felt that people give up their own thoughts too easily. He asks us to listen to what we honestly think, even when others disagree.',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-thoreau-quality-of-the-day',
+    slot: 'morning',
+    concept: 'Shaping the day',
+    shortMessage: 'You can change the quality of this day.',
+    fullText: 'To affect the quality of the day, that is the highest of arts.',
+    textKind: 'direct_quote',
+    sourceReference:
+      'Henry David Thoreau, Walden, Where I Lived, and What I Lived For (excerpt)',
+    translationId: 'thoreau-walden',
+    explanation:
+      'Thoreau compares living well to painting or sculpture. How we meet the day is something that we can shape.',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-working-together',
+    slot: 'morning',
+    concept: 'Made to work together',
+    shortMessage: 'We are made to help each other, like two hands.',
+    fullText:
+      'we are made for co-operation, like feet, like hands, like eyelids, like the rows of the upper and lower teeth.',
+    textKind: 'direct_quote',
+    sourceReference: 'Marcus Aurelius, Meditations 2.1 (excerpt)',
+    translationId: 'long-meditations',
+    explanation:
+      'Marcus Aurelius was a Roman emperor and a Stoic. He reminded himself each morning that he would meet difficult people, and that they were still his relatives.',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-obstacle-becomes-the-way',
+    slot: 'morning',
+    concept: 'Using obstacles',
+    shortMessage: 'What is in your way can become your way.',
+    fullText: 'that which is an obstacle on the road helps us on this road.',
+    textKind: 'direct_quote',
+    sourceReference: 'Marcus Aurelius, Meditations 5.20 (excerpt)',
+    translationId: 'long-meditations',
+    explanation:
+      'Marcus Aurelius believed that the mind can turn a difficulty into material for good action. A delay, for example, can become practice in patience.',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-wollstonecraft-use-your-reason',
+    slot: 'morning',
+    concept: 'Thinking for yourself',
+    shortMessage: 'Use your own mind today.',
+    fullText:
+      'every being may become virtuous by the exercise of its own reason',
+    textKind: 'direct_quote',
+    sourceReference:
+      'Mary Wollstonecraft, A Vindication of the Rights of Woman, chapter 2 (excerpt)',
+    translationId: 'wollstonecraft-vindication',
+    explanation:
+      'Wollstonecraft argued that women and men alike become good by thinking for themselves, not by simply obeying. Education matters for this reason.',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-kant-good-will',
+    slot: 'morning',
+    concept: 'Good will',
+    shortMessage: 'Mean well. It matters more than talent.',
+    fullText:
+      'Nothing can possibly be conceived in the world, or even out of it, which can be called good, without qualification, except a good will.',
+    textKind: 'direct_quote',
+    sourceReference:
+      'Immanuel Kant, Fundamental Principles of the Metaphysic of Morals (excerpt)',
+    translationId: 'abbott-kant',
+    explanation:
+      'Kant says that intelligence, courage and even happiness can be misused. Only the will to do right is good in every situation.',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-pascal-present-moment',
+    slot: 'night',
+    concept: 'Living in the present',
+    shortMessage: 'Do not only hope to live. Live now.',
+    fullText:
+      'we never live, but we hope to live; and, as we are always preparing to be happy, it is inevitable we should never be so.',
+    textKind: 'direct_quote',
+    sourceReference: 'Blaise Pascal, Pensées 172 (excerpt)',
+    translationId: 'trotter-pensees',
+    explanation:
+      'Pascal saw how our thoughts run to the past and the future and miss the present. Can you rest in this moment, just as it is?',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-pascal-reasons-of-the-heart',
+    slot: 'night',
+    concept: 'Reasons of the heart',
+    shortMessage: 'Your heart knows things that reason cannot explain.',
+    fullText: 'The heart has its reasons, which reason does not know.',
+    textKind: 'direct_quote',
+    sourceReference: 'Blaise Pascal, Pensées 277 (excerpt)',
+    translationId: 'trotter-pensees',
+    explanation:
+      'Pascal was a mathematician and a scientist, and he also wrote about faith. He thought that some truths are felt before they are understood. What does your heart know tonight?',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-emerson-peace',
+    slot: 'night',
+    concept: 'Peace from within',
+    shortMessage: 'Look for peace inside yourself.',
+    fullText: 'Nothing can bring you peace but yourself.',
+    textKind: 'direct_quote',
+    sourceReference: 'Ralph Waldo Emerson, Self-Reliance (excerpt)',
+    translationId: 'emerson-essays',
+    explanation:
+      'Good news can lift our mood, but Emerson says that lasting peace does not come from events. It comes from living by what we believe.',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-spinoza-hatred-and-love',
+    slot: 'night',
+    concept: 'Love ends hatred',
+    shortMessage: 'Love can undo hatred. More hatred cannot.',
+    fullText:
+      'Hatred is increased by being reciprocated, and can on the other hand be destroyed by love.',
+    textKind: 'direct_quote',
+    sourceReference: 'Baruch Spinoza, Ethics, Part 3, Proposition 43',
+    translationId: 'elwes-ethics',
+    explanation:
+      'Spinoza reached this by careful reasoning, and it is close to what many religions teach. Where could you answer coldness with warmth?',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-fountain-of-good',
+    slot: 'night',
+    concept: 'The good within',
+    shortMessage: 'There is good in you. Keep digging.',
+    fullText:
+      'Look within. Within is the fountain of good, and it will ever bubble up, if thou wilt ever dig.',
+    textKind: 'direct_quote',
+    sourceReference: 'Marcus Aurelius, Meditations 7.59',
+    translationId: 'long-meditations',
+    explanation:
+      'Marcus Aurelius wrote these notes to himself, often after hard days. What good in yourself did you find today?',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-thoreau-rich-in-letting-alone',
+    slot: 'night',
+    concept: 'Enough',
+    shortMessage: 'You are rich in everything you can do without.',
+    fullText:
+      'a man is rich in proportion to the number of things which he can afford to let alone.',
+    textKind: 'direct_quote',
+    sourceReference:
+      'Henry David Thoreau, Walden, Where I Lived, and What I Lived For (excerpt)',
+    translationId: 'thoreau-walden',
+    explanation:
+      'Thoreau measured wealth by freedom and not by possessions. What can you happily live without?',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-aristotle-one-swallow',
+    slot: 'night',
+    concept: 'A whole life',
+    shortMessage: 'One day does not decide a life.',
+    fullText:
+      'it is not one swallow or one fine day that makes a spring, so it is not one day or a short time that makes a man blessed and happy.',
+    textKind: 'direct_quote',
+    sourceReference: 'Aristotle, Nicomachean Ethics, Book 1 (excerpt)',
+    translationId: 'chase-ethics',
+    explanation:
+      'Happiness, for Aristotle, is the work of a whole life. A bad day does not ruin it, and one good day does not complete it. How does today look as one day among many?',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
+  {
+    id: 'philosophy-socrates-no-evil',
+    slot: 'night',
+    concept: 'The safety of a good person',
+    shortMessage: 'No one can take your goodness from you.',
+    fullText:
+      'no evil can happen to a good man, either in life or after death.',
+    textKind: 'direct_quote',
+    sourceReference: 'Socrates, in Plato’s Apology (excerpt)',
+    translationId: 'jowett-apology',
+    explanation:
+      'Socrates wrote nothing himself. These words come from his student Plato. He says them calmly after being condemned to death. What in you can no one else take away?',
+    verificationStatus: 'text_checked',
+    verificationNote: null,
+  },
 ];

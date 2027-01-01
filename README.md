@@ -9,7 +9,7 @@ The foundation is in place:
 - Two tabs, **Today** and **Settings**
 - A light and dark design
 - A local SQLite database that remembers your appearance choice
-- 108 teachings from eight religious and wisdom traditions and a range of philosophers, stored on the phone with their sources
+- 380 teachings from eight religious and wisdom traditions and a range of philosophers, stored on the phone with their sources
 - A saved 30-day schedule, with today's morning and night teachings on the Today tab
 - Filtering by religion, and favourites (the screens for these come later)
 
@@ -102,11 +102,13 @@ Each teaching has a short message in our own words, and a full text that is mark
 |---|---|
 | Bhagavad Gita | Annie Besant |
 | Upanishads | Swami Paramananda; F. Max Müller |
-| Bible | World English Bible |
+| Yoga Sutras of Patanjali | Charles Johnston |
+| Bible (Christian teachings) | World English Bible |
 | Dhammapada | F. Max Müller |
 | Quran | Marmaduke Pickthall |
 | Guru Granth Sahib | Max Arthur Macauliffe |
 | Tao Te Ching | James Legge |
+| Hebrew Bible (Jewish teachings) | Jewish Publication Society, 1917 |
 | Pirkei Avot | Joseph I. Gorfinkle |
 | Analects of Confucius | James Legge |
 | Meditations of Marcus Aurelius | George Long |
@@ -118,6 +120,7 @@ Each teaching has a short message in our own words, and a full text that is mark
 | Beyond Good and Evil, by Friedrich Nietzsche | Helen Zimmern |
 | Ethics, by Baruch Spinoza | R. H. M. Elwes |
 | Fundamental Principles of the Metaphysic of Morals, by Immanuel Kant | Thomas Kingsmill Abbott |
+| Pensées, by Blaise Pascal | W. F. Trotter |
 | Essays, by Ralph Waldo Emerson | Original English |
 | Walden, by Henry David Thoreau | Original English |
 | A Vindication of the Rights of Woman, by Mary Wollstonecraft | Original English |

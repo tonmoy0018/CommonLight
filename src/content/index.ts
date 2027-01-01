@@ -10,7 +10,7 @@ import { TAOISM_MESSAGES } from '@/content/messages/taoism';
 import type { MessageContent, NewMessage } from '@/types/content';
 
 /** Raise this by one whenever anything in the content folder changes. */
-export const CONTENT_VERSION = 3;
+export const CONTENT_VERSION = 4;
 
 export const MESSAGES: NewMessage[] = [
   ...prepare('hinduism', HINDUISM_MESSAGES),

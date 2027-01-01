@@ -16,7 +16,7 @@ const EXPECTED_PER_WEEK: Record<string, number> = {
 };
 
 test('every message has its own ID and text', () => {
-  assert.ok(MESSAGES.length >= 60);
+  assert.ok(MESSAGES.length >= 360);
   assert.equal(new Set(MESSAGES.map((m) => m.id)).size, MESSAGES.length);
   assert.equal(new Set(MESSAGES.map((m) => m.fullText)).size, MESSAGES.length);
 });
@@ -27,7 +27,7 @@ test('every tradition has enough messages to be chosen on its own', () => {
       const count = MESSAGES.filter(
         (m) => m.religionId === id && m.slot === slot,
       ).length;
-      assert.ok(count >= 4, `${id} has only ${count} ${slot} messages`);
+      assert.ok(count >= 20, `${id} has only ${count} ${slot} messages`);
     }
   }
 });
