@@ -44,7 +44,7 @@ test('first launch loads every message exactly as written', async () => {
     for (const key of Object.keys(expected) as (keyof NewMessage)[]) {
       assert.equal(saved[key], expected[key], `${expected.id}: ${key}`);
     }
-    assert.ok(saved.translatorName);
+    assert.ok(saved.translationTitle);
     assert.equal(saved.isFavourite, false);
   }
 });

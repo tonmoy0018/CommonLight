@@ -19,19 +19,17 @@ const START_DATE_KEY = 'schedule_start_date';
 const RELIGIONS_KEY = 'schedule_religions';
 
 /**
- * Makes sure today and the following days have messages. Days that are already
- * saved are never changed, so it is safe to call as often as needed.
+ * Makes sure today and the following days have messages. Saved messages stay the
+ * same, so it is safe to call as often as needed. The one exception is an app
+ * update with a new weekly plan, which applies from tomorrow.
  */
 export function ensureSchedule(
   db: SQLiteDatabase,
   today: DateKey,
 ): Promise<void> {
   return updateInTurn(db, async () => {
-    const { total } = (await db.getFirstAsync<{ total: number }>(
-      'SELECT COUNT(*) AS total FROM scheduled_messages WHERE date BETWEEN ? AND ?',
-      [today, addDays(today, SCHEDULE_DAYS - 1)],
-    )) ?? { total: 0 };
-    if (total < SCHEDULE_DAYS * 2) await fillMissingSlots(db, today);
+    await removeSlotsThatNoLongerFit(db, today);
+    await fillMissingSlots(db, today);
   });
 }
 
@@ -40,7 +38,13 @@ export async function getSchedulePreferences(
   db: SQLiteDatabase,
 ): Promise<SchedulePreferences> {
   const saved = await readSetting(db, RELIGIONS_KEY);
-  return { religionIds: saved ? (JSON.parse(saved) as string[]) : null };
+  const savedIds = saved ? (JSON.parse(saved) as string[] | null) : null;
+  if (!savedIds) return { religionIds: null };
+
+  // An app update may have withdrawn a religion that was chosen earlier.
+  const knownIds = (await getReligions(db)).map((religion) => religion.id);
+  const religionIds = savedIds.filter((id) => knownIds.includes(id));
+  return { religionIds: religionIds.length > 0 ? religionIds : null };
 }
 
 /**
@@ -58,17 +62,7 @@ export async function changeSchedulePreferences(
     // Complete today first, so that today still follows the old preferences.
     await fillMissingSlots(db, today);
     await writeSetting(db, RELIGIONS_KEY, JSON.stringify(religionIds));
-
-    const plan = await loadPlan(db, today);
-    const future = await getSchedule(db, addDays(today, 1));
-    for (const entry of future) {
-      if (entry.religionId !== plan.religionFor(entry.date, entry.slot)) {
-        await db.runAsync(
-          'DELETE FROM scheduled_messages WHERE date = ? AND slot = ?',
-          [entry.date, entry.slot],
-        );
-      }
-    }
+    await removeSlotsThatNoLongerFit(db, today);
     await fillMissingSlots(db, today);
   });
 }
@@ -100,6 +94,22 @@ export async function getMessagesForDate(
     daily[entry.slot] = await getMessageById(db, entry.messageId);
   }
   return daily;
+}
+
+/** Clears messages after today whose religion no longer matches the plan. */
+async function removeSlotsThatNoLongerFit(
+  db: SQLiteDatabase,
+  today: DateKey,
+): Promise<void> {
+  const plan = await loadPlan(db, today);
+  for (const entry of await getSchedule(db, addDays(today, 1))) {
+    if (entry.religionId !== plan.religionFor(entry.date, entry.slot)) {
+      await db.runAsync(
+        'DELETE FROM scheduled_messages WHERE date = ? AND slot = ?',
+        [entry.date, entry.slot],
+      );
+    }
+  }
 }
 
 async function fillMissingSlots(
@@ -176,9 +186,15 @@ async function loadPlan(db: SQLiteDatabase, today: DateKey) {
 
   return {
     religionFor(date: DateKey, slot: Slot): string {
-      // The extra steps keep the result between 0 and 6 before the first day.
-      const dayIndex = ((daysBetween(firstDay, date) % 7) + 7) % 7;
-      const entry = week.find((e) => e.dayIndex === dayIndex && e.slot === slot);
+      const days = daysBetween(firstDay, date);
+      const weekNumber = Math.floor(days / 7);
+      const dayIndex = days - weekNumber * 7;
+      // Every second week, morning and night trade places.
+      const otherSlot = slot === 'morning' ? 'night' : 'morning';
+      const planSlot = weekNumber % 2 === 0 ? slot : otherSlot;
+      const entry = week.find(
+        (e) => e.dayIndex === dayIndex && e.slot === planSlot,
+      );
       if (!entry) throw new Error(`The weekly plan has no ${slot} ${dayIndex}`);
       return entry.religionId;
     },

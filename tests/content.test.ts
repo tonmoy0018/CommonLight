@@ -4,11 +4,15 @@ import { test } from 'node:test';
 import { MESSAGES, RELIGIONS, TRANSLATIONS, WEEKLY_PLAN } from '@/content';
 
 const EXPECTED_PER_WEEK: Record<string, number> = {
-  hinduism: 4,
-  christianity: 3,
-  buddhism: 3,
+  hinduism: 3,
+  christianity: 2,
+  buddhism: 2,
   islam: 2,
-  sikhism: 2,
+  sikhism: 1,
+  taoism: 1,
+  judaism: 1,
+  confucianism: 1,
+  philosophy: 1,
 };
 
 test('every message has its own ID and text', () => {

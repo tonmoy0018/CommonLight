@@ -1,6 +1,6 @@
 import type { Translation } from '@/types/content';
 
-/** Only translations that are free to reuse belong here. */
+/** Only texts that are free to reuse belong here. */
 export const TRANSLATIONS: Translation[] = [
   {
     id: 'besant-gita',
@@ -90,6 +90,90 @@ export const TRANSLATIONS: Translation[] = [
     id: 'higginson-enchiridion',
     title: 'The Enchiridion',
     translator: 'Thomas Wentworth Higginson',
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'jowett-apology',
+    title: 'Apology, by Plato',
+    translator: 'Benjamin Jowett',
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'jowett-crito',
+    title: 'Crito, by Plato',
+    translator: 'Benjamin Jowett',
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'common-zarathustra',
+    title: 'Thus Spake Zarathustra',
+    translator: 'Thomas Common',
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'ludovici-twilight',
+    title: 'The Twilight of the Idols',
+    translator: 'Anthony M. Ludovici',
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'zimmern-beyond',
+    title: 'Beyond Good and Evil',
+    translator: 'Helen Zimmern',
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'chase-ethics',
+    title: 'The Nicomachean Ethics of Aristotle',
+    translator: 'D. P. Chase',
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'elwes-ethics',
+    title: 'Ethics, by Spinoza',
+    translator: 'R. H. M. Elwes',
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'abbott-kant',
+    title: 'Fundamental Principles of the Metaphysic of Morals',
+    translator: 'Thomas Kingsmill Abbott',
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'emerson-essays',
+    title: 'Essays by Ralph Waldo Emerson',
+    translator: null,
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'thoreau-walden',
+    title: 'Walden',
+    translator: null,
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'wollstonecraft-vindication',
+    title: 'A Vindication of the Rights of Woman',
+    translator: null,
+    year: null,
+    language: 'en',
+  },
+  {
+    id: 'tagore-sadhana',
+    title: 'Sadhana: The Realisation of Life',
+    translator: null,
     year: null,
     language: 'en',
   },

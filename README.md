@@ -9,11 +9,11 @@ The foundation is in place:
 - Two tabs, **Today** and **Settings**
 - A light and dark design
 - A local SQLite database that remembers your appearance choice
-- 92 teachings from nine religions and philosophies stored on the phone, with their sources
+- 108 teachings from eight religious and wisdom traditions and a range of philosophers, stored on the phone with their sources
 - A saved 30-day schedule, with today's morning and night teachings on the Today tab
 - Filtering by religion, and favourites (the screens for these come later)
 
-Still to come: reading screens, morning and night notifications at times the user chooses, and a monthly subscription for choosing which religions to hear from.
+Still to come: reading screens, morning and night notifications at times the user chooses, and a monthly subscription for choosing which religions to hear from and how often notifications arrive.
 
 ## What you need
 
@@ -98,7 +98,7 @@ Each teaching has a short message in our own words, and a full text that is mark
 
 `text_checked` covers only the quotation. The short messages and explanations still need a knowledgeable reader before release.
 
-| Scripture | Translation used |
+| Text | Translator or edition |
 |---|---|
 | Bhagavad Gita | Annie Besant |
 | Upanishads | Swami Paramananda; F. Max Müller |
@@ -111,6 +111,19 @@ Each teaching has a short message in our own words, and a full text that is mark
 | Analects of Confucius | James Legge |
 | Meditations of Marcus Aurelius | George Long |
 | Enchiridion of Epictetus | Thomas Wentworth Higginson |
+| Apology and Crito, by Plato (the words of Socrates) | Benjamin Jowett |
+| Nicomachean Ethics, by Aristotle | D. P. Chase |
+| Thus Spake Zarathustra, by Friedrich Nietzsche | Thomas Common |
+| The Twilight of the Idols, by Friedrich Nietzsche | Anthony M. Ludovici |
+| Beyond Good and Evil, by Friedrich Nietzsche | Helen Zimmern |
+| Ethics, by Baruch Spinoza | R. H. M. Elwes |
+| Fundamental Principles of the Metaphysic of Morals, by Immanuel Kant | Thomas Kingsmill Abbott |
+| Essays, by Ralph Waldo Emerson | Original English |
+| Walden, by Henry David Thoreau | Original English |
+| A Vindication of the Rights of Woman, by Mary Wollstonecraft | Original English |
+| Sadhana, by Rabindranath Tagore | Original English |
+
+Socrates left no writings. His words come from the works of his student Plato.
 
 ### Changing or adding a teaching
 
@@ -120,13 +133,15 @@ Each teaching has a short message in our own words, and a full text that is mark
 4. Raise `CONTENT_VERSION` in `src/content/index.ts` by one, so that phones load the change.
 5. Run `npm test`.
 
-To add a religion or philosophy, also add it to `src/content/religions.ts` and `src/content/index.ts`. It appears in everyone's daily schedule once it is in `src/content/weekly-plan.ts`. Until then, it is used only for someone who chooses it. Taoism, Judaism, Confucianism and Stoicism are not in that plan yet.
+Philosophers share one file, `philosophy.ts`, and one entry called Philosophy. Name the philosopher in the source reference.
+
+To add a religion, also add it to `src/content/religions.ts` and `src/content/index.ts`. It appears in everyone's daily schedule once it is in `src/content/weekly-plan.ts`. Until then, it is used only for someone who chooses it.
 
 ## How the schedule works
 
-- The app plans 30 days ahead and saves the plan on the phone. Opening the app adds missing days but never changes saved ones.
+- The app plans 30 days ahead and saves the plan on the phone. Opening the app adds missing days and keeps the saved ones. If an app update brings a new weekly plan, it applies from tomorrow.
 - Each day has one morning and one night teaching, from two different religions. The only exception is someone who chooses a single religion.
-- A seven-day plan in `src/content/weekly-plan.ts` decides the religion for each slot. It is counted from the first day the app is used.
+- A seven-day plan in `src/content/weekly-plan.ts` decides the religion for each slot. It is counted from the first day the app is used. Every second week, morning and night swap places.
 - The app uses new teachings first. When all have been used, it picks the one whose nearest use is furthest away.
 - Days follow the phone's own date and time zone.
 - If someone chooses particular religions, today stays the same. From tomorrow, only the slots that no longer fit are replaced.

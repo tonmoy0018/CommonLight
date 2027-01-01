@@ -44,7 +44,7 @@ export async function loadContent(db: SQLiteDatabase): Promise<void> {
         [
           translation.id,
           translation.title,
-          translation.translator,
+          translation.translator ?? '', // This column cannot be empty.
           translation.year,
           translation.language,
         ],
@@ -67,6 +67,11 @@ export async function loadContent(db: SQLiteDatabase): Promise<void> {
         [entry.dayIndex, entry.slot, entry.religionId],
       );
     }
+    // Nothing refers to a withdrawn religion any more, so it can go too.
+    await db.runAsync(
+      'DELETE FROM religions WHERE id NOT IN (SELECT value FROM json_each(?))',
+      [JSON.stringify(RELIGIONS.map((religion) => religion.id))],
+    );
 
     await db.runAsync(
       `INSERT INTO settings (key, value) VALUES (?, ?)

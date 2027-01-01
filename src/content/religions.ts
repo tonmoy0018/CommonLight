@@ -1,6 +1,6 @@
 import type { Religion } from '@/types/content';
 
-/** Every tradition in the app. Only those in the weekly plan appear by default. */
+/** Every tradition in the app. "Philosophy" holds thinkers from many schools. */
 export const RELIGIONS: Religion[] = [
   { id: 'hinduism', name: 'Hinduism', kind: 'religion' },
   { id: 'christianity', name: 'Christianity', kind: 'religion' },
@@ -10,5 +10,5 @@ export const RELIGIONS: Religion[] = [
   { id: 'taoism', name: 'Taoism', kind: 'religion' },
   { id: 'judaism', name: 'Judaism', kind: 'religion' },
   { id: 'confucianism', name: 'Confucianism', kind: 'philosophy' },
-  { id: 'stoicism', name: 'Stoicism', kind: 'philosophy' },
+  { id: 'philosophy', name: 'Philosophy', kind: 'philosophy' },
 ];

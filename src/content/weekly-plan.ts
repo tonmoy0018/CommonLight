@@ -1,17 +1,19 @@
 import type { WeeklyPlanEntry } from '@/types/content';
 
 /**
- * Which religion speaks each morning and night. The week repeats, so any seven
- * days in a row contain the same mix. A religion appears at most once a day.
+ * Which tradition speaks each morning and night. The same pairs return every
+ * week, so any seven days in a row contain the same mix. Every second week the
+ * schedule swaps morning and night, so each tradition is heard at both times.
+ * A tradition appears at most once a day.
  */
 const WEEK = [
   { morning: 'christianity', night: 'buddhism' },
   { morning: 'hinduism', night: 'islam' },
-  { morning: 'sikhism', night: 'hinduism' },
-  { morning: 'buddhism', night: 'christianity' },
-  { morning: 'hinduism', night: 'sikhism' },
-  { morning: 'islam', night: 'buddhism' },
-  { morning: 'christianity', night: 'hinduism' },
+  { morning: 'sikhism', night: 'taoism' },
+  { morning: 'buddhism', night: 'hinduism' },
+  { morning: 'judaism', night: 'christianity' },
+  { morning: 'islam', night: 'philosophy' },
+  { morning: 'confucianism', night: 'hinduism' },
 ];
 
 export const WEEKLY_PLAN: WeeklyPlanEntry[] = WEEK.flatMap((day, dayIndex) => [

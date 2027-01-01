@@ -21,14 +21,16 @@ import { createTestDatabase } from './helpers/test-database.ts';
 const START = '2027-01-01';
 const LAST = addDays(START, SCHEDULE_DAYS - 1);
 const PER_WEEK = {
-  hinduism: 4,
-  christianity: 3,
-  buddhism: 3,
+  hinduism: 3,
+  christianity: 2,
+  buddhism: 2,
   islam: 2,
-  sikhism: 2,
+  sikhism: 1,
+  taoism: 1,
+  judaism: 1,
+  confucianism: 1,
+  philosophy: 1,
 };
-/** The traditions in the standard plan, and every tradition in the app. */
-const PLAN_IDS = Object.keys(PER_WEEK);
 const ALL_IDS = RELIGIONS.map((religion) => religion.id);
 
 let db: SQLiteDatabase;
@@ -115,7 +117,7 @@ test('a year of daily use keeps the weekly mix and spaces out repeats', async ()
 });
 
 test('mornings and nights are shared fairly', () => {
-  for (const id of PLAN_IDS) {
+  for (const id of ALL_IDS) {
     const slots = WEEKLY_PLAN.filter((e) => e.religionId === id);
     const mornings = slots.filter((e) => e.slot === 'morning').length;
     assert.ok(Math.abs(mornings - (slots.length - mornings)) <= 1, id);
@@ -280,23 +282,66 @@ test('every possible choice of two or more religions gives a fair week', () => {
     const fairShare = Math.ceil(14 / chosen.length);
     assert.ok(Math.min(...counts) >= 1);
     assert.ok(
-      Math.max(...counts) <= Math.max(fairShare, 4),
+      Math.max(...counts) <= Math.max(fairShare, 3),
       `${chosen.join(', ')}: ${counts.join(', ')}`,
     );
   }
 });
 
-test('a tradition outside the standard plan is used once it is chosen', async () => {
-  const before = await getSchedule(db, START);
-  assert.ok(before.every((entry) => PLAN_IDS.includes(entry.religionId)));
+test('a chosen tradition always appears, even if the plan leaves it out', () => {
+  const withoutPhilosophy = WEEKLY_PLAN.map((entry) =>
+    entry.religionId === 'philosophy'
+      ? { ...entry, religionId: 'sikhism' }
+      : entry,
+  );
+  const week = planWeek(withoutPhilosophy, ALL_IDS);
+  assert.deepEqual(
+    [...new Set(week.map((entry) => entry.religionId))].sort(),
+    [...ALL_IDS].sort(),
+  );
+});
 
-  const chosen = [...PLAN_IDS, 'stoicism'];
-  await changeSchedulePreferences(db, { religionIds: chosen }, START);
-  const after = await getSchedule(db, addDays(START, 1));
-  assertDaysAreValid(after);
-  for (let index = 0; index + 14 <= after.length; index += 2) {
-    const counts = countReligions(after.slice(index, index + 14));
-    assert.deepEqual(Object.keys(counts).sort(), [...chosen].sort());
+test('two weeks give every tradition as many mornings as nights', async () => {
+  const twoWeeks = (await getSchedule(db, START)).slice(0, 28);
+  const mornings = twoWeeks.filter((entry) => entry.slot === 'morning');
+  const nights = twoWeeks.filter((entry) => entry.slot === 'night');
+  assert.deepEqual(countReligions(mornings), countReligions(nights));
+});
+
+test('an update with a new weekly plan applies from tomorrow', async () => {
+  const current = await getSchedule(db, START);
+  // Recreate a phone whose saved schedule follows an older plan.
+  await db.runAsync(
+    "UPDATE weekly_plan SET religion_id = 'sikhism' WHERE religion_id = 'judaism'",
+  );
+  await ensureSchedule(db, START);
+  const old = await getSchedule(db, START);
+  assert.ok(old.every((entry) => entry.religionId !== 'judaism'));
+
+  await db.runAsync(
+    "UPDATE settings SET value = 'old' WHERE key = 'content_version'",
+  );
+  await openAppOn(db, START);
+  const updated = await getSchedule(db, START);
+  assert.deepEqual(updated.slice(0, 2), old.slice(0, 2));
+  assert.deepEqual(
+    updated.map((entry) => entry.religionId),
+    current.map((entry) => entry.religionId),
+  );
+});
+
+test('a withdrawn religion is dropped from saved preferences', async () => {
+  for (const [saved, expected] of [
+    [['islam', 'withdrawn'], ['islam']],
+    [['withdrawn'], null],
+  ]) {
+    await db.runAsync(
+      `INSERT INTO settings VALUES ('schedule_religions', ?)
+       ON CONFLICT (key) DO UPDATE SET value = excluded.value`,
+      [JSON.stringify(saved)],
+    );
+    await openAppOn(db, START);
+    assert.deepEqual(await getSchedulePreferences(db), { religionIds: expected });
   }
 });
 

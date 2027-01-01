@@ -16,7 +16,7 @@ const SELECT_MESSAGE = `
     m.source_reference AS sourceReference,
     m.translation_id AS translationId,
     t.title AS translationTitle,
-    t.translator AS translatorName,
+    NULLIF(t.translator, '') AS translatorName,
     m.explanation,
     m.slot,
     m.verification_status AS verificationStatus,

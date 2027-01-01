@@ -10,18 +10,19 @@ export type TextKind = 'direct_quote' | 'paraphrase';
  */
 export type VerificationStatus = 'needs_review' | 'text_checked' | 'reviewed';
 
-/** A religion, or a school of philosophy such as Stoicism. */
+/** A religion, or a philosophical tradition. */
 export type Religion = {
   id: string;
   name: string;
   kind: 'religion' | 'philosophy';
 };
 
-/** A published translation of a scripture. */
+/** A published edition of a text, usually a translation. */
 export type Translation = {
   id: string;
   title: string;
-  translator: string;
+  /** Empty for a work that was written in English. */
+  translator: string | null;
   /** Empty when the edition has no single publication year. */
   year: number | null;
   language: string;
@@ -58,7 +59,7 @@ export type Message = NewMessage & {
   isFavourite: boolean;
 };
 
-/** One entry in the repeating seven-day plan. dayIndex runs from 0 to 6. */
+/** One entry in the seven-day plan. dayIndex runs from 0 to 6. */
 export type WeeklyPlanEntry = {
   dayIndex: number;
   slot: Slot;
