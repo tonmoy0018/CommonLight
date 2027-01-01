@@ -52,8 +52,8 @@ export function MessageCard({ slot, message, onOpen }: MessageCardProps) {
         </AppText>
         <View style={styles.action}>
           <Button
-            label={text.today.readFull}
-            accessibilityLabel={text.today.readFullLabel[slot]}
+            label={text.today.openMessage}
+            accessibilityLabel={text.today.openMessageLabel[slot]}
             panel={panel}
             onPress={onOpen}
           />

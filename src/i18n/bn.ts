@@ -39,10 +39,10 @@ export const bn: AppText = {
     emptyTitle: 'আজকের জন্য কোনো বার্তা নেই',
     emptyText: 'আজকের জন্য এখনও কিছু ঠিক করা হয়নি।',
     checkAgain: 'আবার দেখুন',
-    readFull: 'পুরো বার্তা পড়ুন',
-    readFullLabel: {
-      morning: 'সকালের পুরো বার্তা পড়ুন',
-      night: 'রাতের পুরো বার্তা পড়ুন',
+    openMessage: 'এর অর্থ',
+    openMessageLabel: {
+      morning: 'এর অর্থ, সকালের বার্তা',
+      night: 'এর অর্থ, রাতের বার্তা',
     },
   },
   message: {

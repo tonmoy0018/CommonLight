@@ -26,7 +26,7 @@ Still to come: a monthly subscription for choosing which religions to hear from 
 ## Using the app
 
 1. Open CommonLight. **Today** shows the morning and the night message.
-2. Tap a card to read the full message. Tap **Add to favourites** to keep it.
+2. Tap a card to read what the verse means and where it comes from. Tap **Add to favourites** to keep it.
 3. Open **Settings** and switch on the morning message, the night message or both. Allow notifications when the phone asks.
 4. Tap a time to change it.
 5. Further down in **Settings** are the language, the appearance, your favourites, the sources and information about the app.

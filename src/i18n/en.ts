@@ -39,10 +39,10 @@ export const en = {
     emptyTitle: 'No messages for today',
     emptyText: 'There is nothing planned for today yet.',
     checkAgain: 'Check again',
-    readFull: 'Read full message',
-    readFullLabel: {
-      morning: 'Read full morning message',
-      night: 'Read full night message',
+    openMessage: 'What it means',
+    openMessageLabel: {
+      morning: 'What it means, morning message',
+      night: 'What it means, night message',
     },
   },
   message: {
