@@ -62,6 +62,8 @@ test('every message is complete and links to a known religion and translation', 
 test('short messages fit comfortably in a notification', () => {
   for (const message of MESSAGES) {
     assert.ok(message.shortMessage.length <= 100, message.id);
+    // Cards and notifications show the whole text.
+    assert.ok(message.fullText.length <= 300, message.id);
   }
 });
 

@@ -95,7 +95,7 @@ function FavouriteCard({ message, onOpen, onToggle }: FavouriteCardProps) {
         <AppText variant="caption" tone="accent">
           {religions[message.religionId] ?? message.religionName}
         </AppText>
-        <AppText>{message.shortMessage}</AppText>
+        <AppText>{message.fullText}</AppText>
         <AppText variant="caption" tone="textSecondary">
           {message.sourceReference}
         </AppText>

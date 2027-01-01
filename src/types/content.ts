@@ -32,7 +32,7 @@ export type NewMessage = {
   id: string;
   religionId: string;
   concept: string;
-  /** Our own plain-language summary. Never shown as a quotation. */
+  /** Our own plain-language summary. The app does not show it at the moment. */
   shortMessage: string;
   fullText: string;
   textKind: TextKind;

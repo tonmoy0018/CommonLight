@@ -110,7 +110,7 @@ npm run doctor
 
 ## Teachings and sources
 
-Each teaching has a short message in our own words, and a full text that is marked as either a direct quotation or a paraphrase. Its verification status is one of:
+The app shows the full text of each teaching, which is marked as either a direct quotation or a paraphrase. All of them are direct quotations at present. The data also holds a title and a short message in our own words, which the app does not show. Its verification status is one of:
 
 | Status | Meaning |
 |---|---|
@@ -118,7 +118,7 @@ Each teaching has a short message in our own words, and a full text that is mark
 | `text_checked` | The quotation matches the published translation |
 | `reviewed` | A person with knowledge of the tradition has approved it |
 
-`text_checked` covers only the quotation. The short messages and explanations still need a knowledgeable reader before release.
+`text_checked` covers only the quotation. The explanations still need a knowledgeable reader before release.
 
 | Text | Translator or edition |
 |---|---|
@@ -153,7 +153,7 @@ Socrates left no writings. His words come from the works of his student Plato.
 ### Changing or adding a teaching
 
 1. Edit the religion's file in `src/content/messages/`.
-2. Copy quotations exactly. If you change one, set its status to `needs_review` until it has been compared with the source.
+2. Copy quotations exactly, and keep each under 300 characters so that it fits in a notification. If you change one, set its status to `needs_review` until it has been compared with the source.
 3. Never change the `id` of an existing teaching, because favourites depend on it.
 4. Raise `CONTENT_VERSION` in `src/content/index.ts` by one, so that phones load the change.
 5. Run `npm test`.
@@ -209,7 +209,7 @@ The interface is in English and Bengali. Settings offers both, and "Match my pho
 
 - **Translated:** menus, buttons, notes, error messages, religion names, dates and times.
 - **Kept in English:** quotations, source references, book titles and translators' names, exactly as published. The Bengali interface labels quotations as English.
-- **Not translated yet:** our own short messages and explanations. They need a translator who knows each tradition.
+- **Not translated yet:** our own explanations. They need a translator who knows each tradition.
 
 Never add a machine translation of a quotation as if it were a published one. To show quotations in Bengali, use a published Bengali translation and name its translator.
 
@@ -348,7 +348,7 @@ The project needs no passwords or keys. `.gitignore` blocks signing keys, `.env`
 ## Known limitations
 
 - **Notifications can be late.** See [Limits set by the phone](#limits-set-by-the-phone).
-- **Only the interface is in Bengali.** Messages, explanations and quotations are in English.
+- **Only the interface is in Bengali.** Quotations and explanations are in English.
 - **The time picker follows the phone's language,** not the language chosen in the app.
 - **Nothing is backed up.** Uninstalling the app or losing the phone loses the favourites and settings.
 - **Everyone receives all traditions.** Choosing religions and more than two messages a day are not available yet.
