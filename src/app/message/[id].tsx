@@ -69,12 +69,9 @@ function MessageDetails({
     <>
       <Stack.Screen options={{ title: slotMessages[message.slot] }} />
 
-      <View style={styles.group}>
-        <AppText variant="caption" tone="accent">
-          {religions[message.religionId] ?? message.religionName}
-        </AppText>
-        <AppText variant="title">{message.concept}</AppText>
-      </View>
+      <AppText variant="caption" tone="accent">
+        {religions[message.religionId] ?? message.religionName}
+      </AppText>
 
       <Card
         style={{ backgroundColor: panel.surface, borderColor: panel.border }}

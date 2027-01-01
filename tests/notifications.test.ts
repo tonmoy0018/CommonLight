@@ -67,7 +67,7 @@ test('each notification carries the scheduled message at the chosen time', async
 
     const message = await getMessageById(db, item.messageId);
     assert.ok(message);
-    assert.equal(item.title, `${message.religionName} · ${message.concept}`);
+    assert.equal(item.title, message.religionName);
     assert.equal(
       item.body,
       `${message.shortMessage}\n${message.sourceReference}`,

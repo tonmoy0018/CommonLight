@@ -85,6 +85,6 @@ test('a new language rebooks the same messages and keeps the quoted words', asyn
   bengali.forEach((item, index) => {
     assert.equal(item.messageId, english[index].messageId);
     assert.equal(item.body, english[index].body);
-    assert.match(item.title, /^[\u0980-\u09FF]+ · /);
+    assert.match(item.title, /^[\u0980-\u09FF]+$/);
   });
 });

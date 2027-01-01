@@ -44,10 +44,9 @@ export function MessageCard({ slot, message, onOpen }: MessageCardProps) {
         <AppText variant="caption" tone="textSecondary" panel={panel}>
           {text.religions[message.religionId] ?? message.religionName}
         </AppText>
-        <AppText variant="heading" panel={panel}>
-          {message.concept}
+        <AppText variant="quote" panel={panel}>
+          {message.shortMessage}
         </AppText>
-        <AppText panel={panel}>{message.shortMessage}</AppText>
         <AppText variant="caption" tone="textSecondary" panel={panel}>
           {message.sourceReference}
         </AppText>

@@ -86,7 +86,7 @@ type FavouriteCardProps = {
 };
 
 function FavouriteCard({ message, onOpen, onToggle }: FavouriteCardProps) {
-  const { concept, isFavourite } = message;
+  const { isFavourite, sourceReference } = message;
   const { favourites: text, religions } = useLanguage().text;
 
   return (
@@ -95,7 +95,6 @@ function FavouriteCard({ message, onOpen, onToggle }: FavouriteCardProps) {
         <AppText variant="caption" tone="accent">
           {religions[message.religionId] ?? message.religionName}
         </AppText>
-        <AppText variant="heading">{concept}</AppText>
         <AppText>{message.shortMessage}</AppText>
         <AppText variant="caption" tone="textSecondary">
           {message.sourceReference}
@@ -105,7 +104,7 @@ function FavouriteCard({ message, onOpen, onToggle }: FavouriteCardProps) {
         {isFavourite && (
           <Button
             label={text.read}
-            accessibilityLabel={text.readLabel(concept)}
+            accessibilityLabel={text.readLabel(sourceReference)}
             onPress={onOpen}
           />
         )}
@@ -113,8 +112,8 @@ function FavouriteCard({ message, onOpen, onToggle }: FavouriteCardProps) {
           label={isFavourite ? text.remove : text.addBack}
           accessibilityLabel={
             isFavourite
-              ? text.removeLabel(concept)
-              : text.addBackLabel(concept)
+              ? text.removeLabel(sourceReference)
+              : text.addBackLabel(sourceReference)
           }
           onPress={onToggle}
         />

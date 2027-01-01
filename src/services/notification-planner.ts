@@ -16,6 +16,9 @@ import { addDays, toDateKey } from '@/utils/local-date';
  */
 export const NOTIFICATION_DAYS = 28;
 
+/** Raise this after changing what a notification shows, so that it is rebooked. */
+const LAYOUT_VERSION = 2;
+
 export type PlannedNotification = {
   /** Describes everything that matters, so any change gives a different ID. */
   id: string;
@@ -57,11 +60,11 @@ export async function planNotifications(
         slot,
         fireAt.getTime(),
         messageId,
-        `v${CONTENT_VERSION}`,
+        `v${CONTENT_VERSION}.${LAYOUT_VERSION}`,
         language,
       ].join('|'),
       messageId,
-      title: `${religionName} · ${message.concept}`,
+      title: religionName,
       // The source comes last because a phone with little room cuts the end.
       body: `${message.shortMessage}\n${message.sourceReference}`,
       fireAt,
