@@ -4,14 +4,15 @@ import { useEffect, useState } from 'react';
 import { ensureSchedule, getMessagesForDate } from '@/services/schedule';
 import type { DailyMessages, DateKey } from '@/types/schedule';
 
-type Result =
+type State =
   | { status: 'loading' | 'error' }
   | { status: 'ready'; messages: DailyMessages };
 
 /** Loads the two messages for a day, and loads again when the day changes. */
-export function useDailyMessages(date: DateKey): Result {
+export function useDailyMessages(date: DateKey) {
   const db = useSQLiteContext();
-  const [result, setResult] = useState<Result>({ status: 'loading' });
+  const [result, setResult] = useState<State>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let isCurrent = true;
@@ -31,7 +32,12 @@ export function useDailyMessages(date: DateKey): Result {
     return () => {
       isCurrent = false;
     };
-  }, [db, date]);
+  }, [db, date, attempt]);
 
-  return result;
+  function retry() {
+    setResult({ status: 'loading' });
+    setAttempt((count) => count + 1);
+  }
+
+  return { ...result, retry };
 }

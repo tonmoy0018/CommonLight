@@ -5,14 +5,46 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MAX_CONTENT_WIDTH, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
-/** A scrolling page that keeps content clear of the camera cutout and status bar. */
-export function Screen({ children }: { children: ReactNode }) {
+type ScreenProps = {
+  children: ReactNode;
+  maxWidth?: number;
+  /** For a page opened on top of the tabs: it has a header but no tab bar. */
+  hasHeader?: boolean;
+};
+
+/** A scrolling page that keeps content clear of the camera cutout and system bars. */
+export function Screen({
+  children,
+  maxWidth = MAX_CONTENT_WIDTH,
+  hasHeader = false,
+}: ScreenProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.page, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
+    <View
+      style={[
+        styles.page,
+        {
+          backgroundColor: colors.background,
+          paddingTop: hasHeader ? 0 : insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+      ]}
+    >
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          {
+            maxWidth,
+            paddingTop: hasHeader ? Spacing.md : Spacing.xl,
+            paddingBottom: Spacing.xl + (hasHeader ? insets.bottom : 0),
+          },
+        ]}
+      >
+        {children}
+      </ScrollView>
     </View>
   );
 }
@@ -22,11 +54,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
+    flexGrow: 1,
     width: '100%',
-    maxWidth: MAX_CONTENT_WIDTH,
     alignSelf: 'center',
     paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.xl,
     gap: Spacing.lg,
   },
 });

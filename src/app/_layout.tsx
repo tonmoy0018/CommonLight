@@ -12,6 +12,11 @@ import { initializeDatabase } from '@/services/database';
 // Expo Router shows this if a screen, or the database, fails to load.
 export { ErrorScreen as ErrorBoundary } from '@/components/error-screen';
 
+// Opening a message directly still puts Today behind it, so Back works.
+export const unstable_settings = {
+  anchor: '(tabs)',
+};
+
 // Keep the splash screen up until the saved colours are known.
 SplashScreen.preventAutoHideAsync();
 
@@ -38,8 +43,19 @@ function RootNavigator() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.accent,
+          headerTitleStyle: { color: colors.text },
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: 'minimal',
         }}
-      />
+      >
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="message/[id]"
+          options={{ headerShown: true, title: 'Message' }}
+        />
+      </Stack>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </>
   );

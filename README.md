@@ -10,10 +10,12 @@ The foundation is in place:
 - A light and dark design
 - A local SQLite database that remembers your appearance choice
 - 380 teachings from eight religious and wisdom traditions and a range of philosophers, stored on the phone with their sources
-- A saved 30-day schedule, with today's morning and night teachings on the Today tab
-- Filtering by religion, and favourites (the screens for these come later)
+- A saved 30-day schedule
+- A Today screen with the date and a morning and a night card
+- A full message screen with the quotation, source, translator, a short explanation and a favourite button
+- Layouts for phones and tablets, and for large text
 
-Still to come: reading screens, morning and night notifications at times the user chooses, and a monthly subscription for choosing which religions to hear from and how often notifications arrive.
+Still to come: a list of favourites, morning and night notifications at times the user chooses, and a monthly subscription for choosing which religions to hear from and how often notifications arrive.
 
 ## What you need
 
@@ -74,6 +76,7 @@ npm run doctor
 | `src/app/` | Screens. Each file here becomes a screen |
 | `src/app/_layout.tsx` | Starts the database and wraps every screen |
 | `src/app/(tabs)/` | The Today and Settings tabs |
+| `src/app/message/[id].tsx` | The full message screen |
 | `src/components/` | Reusable pieces such as cards, text and icons |
 | `src/constants/theme.ts` | Colours, spacing and text sizes |
 | `src/content/` | The teachings, translations and weekly plan |

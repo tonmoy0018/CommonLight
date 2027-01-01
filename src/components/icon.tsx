@@ -1,5 +1,5 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import type { ColorValue } from 'react-native';
+import { Platform, useWindowDimensions, type ColorValue } from 'react-native';
 
 /** iOS and Android each use their own icon set, so every icon needs two names. */
 const ICONS = {
@@ -7,6 +7,7 @@ const ICONS = {
   settings: { ios: 'gearshape', android: 'settings', web: 'settings' },
   morning: { ios: 'sunrise', android: 'wb_twilight', web: 'wb_twilight' },
   night: { ios: 'bed.double', android: 'bed', web: 'bed' },
+  favourite: { ios: 'heart', android: 'favorite', web: 'favorite' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 
@@ -19,5 +20,17 @@ type IconProps = {
 };
 
 export function Icon({ name, color, size = 24 }: IconProps) {
-  return <SymbolView name={ICONS[name]} tintColor={color} size={size} />;
+  const { fontScale } = useWindowDimensions();
+  // Android draws icons as text, which grows with the phone's text size and is
+  // then clipped by its box. Dividing by that scale keeps the whole icon visible.
+  const drawnSize = Platform.OS === 'android' ? size / fontScale : size;
+
+  return (
+    <SymbolView
+      name={ICONS[name]}
+      tintColor={color}
+      size={drawnSize}
+      style={{ width: size, height: size }}
+    />
+  );
 }
