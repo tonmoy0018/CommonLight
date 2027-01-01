@@ -4,14 +4,20 @@ import type { WeeklyPlanEntry } from '@/types/content';
  * Adapts the weekly plan to the chosen religions. Slots that already have a
  * chosen religion stay the same. Each other slot goes to the chosen religion
  * used least that week, never one that already appears on the same day.
+ *
+ * Someone who chooses a single religion hears from it morning and night. That is
+ * the only case where a religion appears twice in a day.
  */
 export function planWeek(
   standardPlan: WeeklyPlanEntry[],
   chosenIds: string[] | null,
 ): WeeklyPlanEntry[] {
   if (!chosenIds) return standardPlan;
-  if (new Set(chosenIds).size < 2) {
-    throw new RangeError('At least two religions are needed for each day');
+  if (chosenIds.length === 0) {
+    throw new RangeError('At least one religion is needed');
+  }
+  if (chosenIds.length === 1) {
+    return standardPlan.map((entry) => ({ ...entry, religionId: chosenIds[0] }));
   }
 
   const week: (WeeklyPlanEntry | null)[] = standardPlan.map((entry) =>

@@ -196,8 +196,8 @@ async function checkReligions(
   if (unknownId) throw new RangeError(`Unknown religion: ${unknownId}`);
 
   const ordered = knownIds.filter((id) => chosenIds.includes(id));
-  if (ordered.length < 2) {
-    throw new RangeError('Choose at least two religions');
+  if (ordered.length === 0) {
+    throw new RangeError('Choose at least one religion');
   }
   return ordered.length === knownIds.length ? null : ordered;
 }

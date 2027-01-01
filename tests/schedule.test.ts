@@ -216,6 +216,33 @@ test('preferences survive a restart, and undoing them restores the plan', async 
   assert.deepEqual(await getSchedule(db, START), before);
 });
 
+test('a single chosen religion fills both slots from tomorrow', async () => {
+  const before = await getSchedule(db, START);
+  for (const id of ALL_IDS) {
+    await changeSchedulePreferences(db, { religionIds: [id, id] }, START);
+    assert.deepEqual(await getSchedulePreferences(db), { religionIds: [id] });
+
+    const schedule = await getSchedule(db, START);
+    assert.equal(schedule.length, 60);
+    assert.deepEqual(schedule.slice(0, 2), before.slice(0, 2));
+    assert.deepEqual(countReligions(schedule.slice(2)), { [id]: 58 });
+    for (let index = 2; index < schedule.length; index += 2) {
+      const daily = await getMessagesForDate(db, schedule[index].date);
+      assert.equal(daily.morning?.slot, 'morning');
+      assert.equal(daily.night?.slot, 'night');
+    }
+    for (let index = 4; index < schedule.length; index += 1) {
+      assert.notEqual(schedule[index].messageId, schedule[index - 2].messageId);
+    }
+  }
+  // Slots that still fit are kept, so the order may differ from the first plan.
+  await changeSchedulePreferences(db, { religionIds: null }, START);
+  const restored = await getSchedule(db, START);
+  assertDaysAreValid(restored);
+  assert.deepEqual(countReligions(restored.slice(0, 14)), PER_WEEK);
+  assert.equal(new Set(restored.map((e) => e.messageId)).size, 60);
+});
+
 test('choosing every religion is the same as having no preference', async () => {
   const before = await getSchedule(db, START);
   await changeSchedulePreferences(db, { religionIds: ALL_IDS }, START);
@@ -225,7 +252,7 @@ test('choosing every religion is the same as having no preference', async () => 
 
 test('invalid preferences are rejected and change nothing', async () => {
   const before = await getSchedule(db, START);
-  for (const religionIds of [[], ['islam'], ['islam', 'islam'], ['islam', 'x']]) {
+  for (const religionIds of [[], ['x'], ['islam', 'x']]) {
     await assert.rejects(
       changeSchedulePreferences(db, { religionIds }, START),
       RangeError,

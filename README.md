@@ -120,11 +120,11 @@ To add a religion, also add it to `src/content/religions.ts` and `src/content/in
 ## How the schedule works
 
 - The app plans 30 days ahead and saves the plan on the phone. Opening the app adds missing days but never changes saved ones.
-- Each day has one morning and one night teaching, always from two different religions.
+- Each day has one morning and one night teaching, from two different religions. The only exception is someone who chooses a single religion.
 - A seven-day plan in `src/content/weekly-plan.ts` decides the religion for each slot. It is counted from the first day the app is used.
 - The app uses new teachings first. When all have been used, it picks the one whose nearest use is furthest away.
 - Days follow the phone's own date and time zone.
-- If someone chooses particular religions, today stays the same. From tomorrow, only the slots that no longer fit are replaced. At least two religions are needed.
+- If someone chooses particular religions, today stays the same. From tomorrow, only the slots that no longer fit are replaced.
 
 The rules are in `src/services/schedule.ts` and `src/services/schedule-planner.ts`.
 
