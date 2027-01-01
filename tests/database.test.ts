@@ -9,12 +9,11 @@ import { setFavourite } from '@/services/favourites';
 import {
   countMessages,
   getMessageById,
-  getMessageForDay,
   getMessages,
   getReligions,
   saveMessage,
 } from '@/services/messages';
-import type { Message, NewMessage } from '@/types/content';
+import type { NewMessage } from '@/types/content';
 import { createTestDatabase } from './helpers/test-database.ts';
 
 let db: SQLiteDatabase;
@@ -31,17 +30,6 @@ const EXTRA: NewMessage = {
   translationId: null,
   position: 999,
 };
-
-async function getThirtyDays(): Promise<Message[][]> {
-  const days: Message[][] = [];
-  for (let day = 0; day < 30; day += 1) {
-    const morning = await getMessageForDay(db, day, 'morning');
-    const night = await getMessageForDay(db, day, 'night');
-    assert.ok(morning && night, `day ${day} is missing a message`);
-    days.push([morning, night]);
-  }
-  return days;
-}
 
 test('first launch loads every message exactly as written', async () => {
   assert.equal(await countMessages(db), MESSAGES.length);
@@ -138,22 +126,6 @@ test('favourites can be added and removed', async () => {
   await setFavourite(db, id, false);
   assert.equal((await getMessageById(db, id))?.isFavourite, false);
   await assert.rejects(setFavourite(db, 'unknown', true));
-});
-
-test('30 days use all 60 messages once, never repeating a religion in a day', async () => {
-  const days = await getThirtyDays();
-  assert.equal(new Set(days.flat().map((m) => m.id)).size, 60);
-  for (const [morning, night] of days) {
-    assert.equal(morning.slot, 'morning');
-    assert.equal(night.slot, 'night');
-    assert.notEqual(morning.religionId, night.religionId);
-  }
-});
-
-test('the plan continues after 30 days and rejects invalid days', async () => {
-  assert.ok(await getMessageForDay(db, 400, 'night'));
-  await assert.rejects(getMessageForDay(db, -1, 'night'), RangeError);
-  await assert.rejects(getMessageForDay(db, 1.5, 'night'), RangeError);
 });
 
 test('a failed load leaves no half-finished content', async () => {

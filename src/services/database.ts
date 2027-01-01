@@ -1,6 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { loadContent } from '@/services/content-loader';
+import { ensureSchedule } from '@/services/schedule';
+import { toDateKey } from '@/utils/local-date';
 
 /**
  * Database changes, oldest first. The phone remembers how many it has applied.
@@ -59,14 +61,24 @@ const MIGRATIONS = [
       REFERENCES messages (id) ON DELETE CASCADE,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );`,
+
+  `CREATE TABLE scheduled_messages (
+    date TEXT NOT NULL CHECK (date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    slot TEXT NOT NULL CHECK (slot IN ('morning', 'night')),
+    message_id TEXT NOT NULL REFERENCES messages (id) ON DELETE CASCADE,
+    PRIMARY KEY (date, slot)
+  );
+
+  CREATE INDEX scheduled_by_message ON scheduled_messages (message_id, date);`,
 ];
 
-/** Prepares the database and the teachings before the first screen appears. */
+/** Prepares the tables, teachings and schedule before the first screen appears. */
 export async function initializeDatabase(db: SQLiteDatabase): Promise<void> {
   // SQLite only enforces links between tables when asked, on every connection.
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   await migrateDatabase(db);
   await loadContent(db);
+  await ensureSchedule(db, toDateKey(new Date()));
 }
 
 /** Creates the tables on first launch and updates them after app upgrades. */

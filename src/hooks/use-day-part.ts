@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+
+import { toDateKey } from '@/utils/local-date';
 
 const ONE_MINUTE = 60_000;
 
@@ -13,12 +16,21 @@ export function useDayPart() {
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), ONE_MINUTE);
-    return () => clearInterval(timer);
+    const update = () => setNow(new Date());
+    const timer = setInterval(update, ONE_MINUTE);
+    // Timers pause in the background, so check again when the app returns.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') update();
+    });
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
   }, []);
 
   return {
     greeting: getGreeting(now.getHours()),
+    dateKey: toDateKey(now),
     dateLabel: now.toLocaleDateString(undefined, {
       weekday: 'long',
       day: 'numeric',

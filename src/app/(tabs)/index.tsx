@@ -1,5 +1,3 @@
-import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -7,20 +5,14 @@ import { Card } from '@/components/card';
 import { Icon, type IconName } from '@/components/icon';
 import { Screen } from '@/components/screen';
 import { Spacing } from '@/constants/theme';
+import { useDailyMessages } from '@/hooks/use-daily-messages';
 import { useDayPart } from '@/hooks/use-day-part';
 import { useTheme } from '@/hooks/use-theme';
-import { countMessages } from '@/services/messages';
+import type { Message } from '@/types/content';
 
 export default function TodayScreen() {
-  const db = useSQLiteContext();
-  const { greeting, dateLabel } = useDayPart();
-  const [savedCount, setSavedCount] = useState<number | null>(null);
-
-  useEffect(() => {
-    countMessages(db)
-      .then(setSavedCount)
-      .catch((error) => console.error('Could not count teachings', error));
-  }, [db]);
+  const { greeting, dateKey, dateLabel } = useDayPart();
+  const daily = useDailyMessages(dateKey);
 
   return (
     <Screen>
@@ -31,42 +23,53 @@ export default function TodayScreen() {
         <AppText variant="title">{greeting}</AppText>
       </View>
 
-      <MomentCard
-        icon="morning"
-        title="Morning"
-        description="A teaching to carry into the day."
-      />
-      <MomentCard
-        icon="night"
-        title="Night"
-        description="A reflection to think about before sleeping."
-      />
-
-      <AppText variant="caption" tone="textSecondary">
-        {savedCount === null
-          ? 'Loading teachings…'
-          : `${savedCount} teachings are saved on this phone. You will be able to read them here soon.`}
-      </AppText>
+      {daily.status === 'ready' && (
+        <>
+          <MessageCard
+            icon="morning"
+            title="Morning"
+            message={daily.messages.morning}
+          />
+          <MessageCard
+            icon="night"
+            title="Night"
+            message={daily.messages.night}
+          />
+        </>
+      )}
+      {daily.status === 'error' && (
+        <AppText tone="textSecondary">
+          Today’s teachings could not be loaded. Please close the app and open it
+          again.
+        </AppText>
+      )}
     </Screen>
   );
 }
 
-type MomentCardProps = {
+type MessageCardProps = {
   icon: IconName;
   title: string;
-  description: string;
+  message: Message | null;
 };
 
-function MomentCard({ icon, title, description }: MomentCardProps) {
+function MessageCard({ icon, title, message }: MessageCardProps) {
   const { colors } = useTheme();
+  if (!message) return null;
 
   return (
     <Card>
       <View style={styles.cardHeader}>
-        <Icon name={icon} color={colors.accent} />
-        <AppText variant="heading">{title}</AppText>
+        <Icon name={icon} color={colors.accent} size={20} />
+        <AppText variant="caption" tone="accent">
+          {title} · {message.religionName}
+        </AppText>
       </View>
-      <AppText tone="textSecondary">{description}</AppText>
+      <AppText variant="heading">{message.concept}</AppText>
+      <AppText>{message.shortMessage}</AppText>
+      <AppText variant="caption" tone="textSecondary">
+        {message.sourceReference}
+      </AppText>
     </Card>
   );
 }

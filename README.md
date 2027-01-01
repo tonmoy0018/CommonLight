@@ -9,7 +9,8 @@ The foundation is in place:
 - Two tabs, **Today** and **Settings**
 - A light and dark design
 - A local SQLite database that remembers your appearance choice
-- 60 teachings stored on the phone, with their sources, ready for 30 days
+- 60 teachings stored on the phone, with their sources
+- A saved 30-day schedule, with today's morning and night teachings on the Today tab
 - Filtering by religion, and favourites (the screens for these come later)
 
 Still to come: reading screens, morning and night notifications at times the user chooses, and a monthly subscription for choosing which religions to hear from.
@@ -63,7 +64,7 @@ npm run doctor
 ```
 
 - `typecheck` looks for coding mistakes.
-- `test` checks the teachings and the database. It needs Node.js 22.18 or newer, 24, or 26.
+- `test` checks the teachings, the database and the schedule. It needs Node.js 22.18 or newer, 24, or 26.
 - `doctor` looks for incompatible packages and needs internet access.
 
 ## Where things are
@@ -79,8 +80,9 @@ npm run doctor
 | `src/hooks/` | Shared screen logic, such as reading the current colours |
 | `src/providers/` | Information shared with the whole app |
 | `src/services/` | Database setup, and reading and saving data |
+| `src/utils/` | Safe calculations with calendar dates |
 | `src/types/` | TypeScript descriptions of the app's data |
-| `tests/` | Automatic checks for the teachings and database |
+| `tests/` | Automatic checks for the teachings, database and schedule |
 | `assets/images/` | Placeholder app icon and splash image |
 | `app.json` | App name, ID, icon and other app settings |
 
@@ -114,6 +116,17 @@ Each teaching has a short message in our own words, and a full text that is mark
 5. Run `npm test`.
 
 To add a religion, also add it to `src/content/religions.ts` and `src/content/index.ts`. It appears in the daily schedule once it is in `src/content/weekly-plan.ts`.
+
+## How the schedule works
+
+- The app plans 30 days ahead and saves the plan on the phone. Opening the app adds missing days but never changes saved ones.
+- Each day has one morning and one night teaching, always from two different religions.
+- A seven-day plan in `src/content/weekly-plan.ts` decides the religion for each slot. It is counted from the first day the app is used.
+- The app uses new teachings first. When all have been used, it picks the one whose nearest use is furthest away.
+- Days follow the phone's own date and time zone.
+- If someone chooses particular religions, today stays the same. From tomorrow, only the slots that no longer fit are replaced. At least two religions are needed.
+
+The rules are in `src/services/schedule.ts` and `src/services/schedule-planner.ts`.
 
 ## Changing the database
 

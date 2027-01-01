@@ -123,57 +123,6 @@ export async function getMessages(
   return rows.map(toMessage);
 }
 
-/**
- * Finds the message for a morning or night. dayNumber counts days from 0.
- * The plan picks the religion, and each religion works through its own messages
- * before starting again.
- */
-export async function getMessageForDay(
-  db: SQLiteDatabase,
-  dayNumber: number,
-  slot: Slot,
-): Promise<Message | null> {
-  if (!Number.isInteger(dayNumber) || dayNumber < 0) {
-    throw new RangeError('dayNumber must be a whole number, 0 or above');
-  }
-  const week = Math.floor(dayNumber / 7);
-  const dayIndex = dayNumber % 7;
-
-  const plan = await db.getFirstAsync<{
-    religionId: string;
-    timesPerWeek: number;
-    timesEarlierThisWeek: number;
-    available: number;
-  }>(
-    `SELECT
-       p.religion_id AS religionId,
-       (SELECT COUNT(*) FROM weekly_plan w
-         WHERE w.religion_id = p.religion_id AND w.slot = p.slot
-       ) AS timesPerWeek,
-       (SELECT COUNT(*) FROM weekly_plan w
-         WHERE w.religion_id = p.religion_id AND w.slot = p.slot
-           AND w.day_index < p.day_index
-       ) AS timesEarlierThisWeek,
-       (SELECT COUNT(*) FROM messages m
-         WHERE m.religion_id = p.religion_id AND m.slot = p.slot
-       ) AS available
-     FROM weekly_plan p
-     WHERE p.day_index = ? AND p.slot = ?`,
-    [dayIndex, slot],
-  );
-  if (!plan || plan.available === 0) return null;
-
-  const turn = week * plan.timesPerWeek + plan.timesEarlierThisWeek;
-  const row = await db.getFirstAsync<MessageRow>(
-    `${SELECT_MESSAGE}
-     WHERE m.religion_id = ? AND m.slot = ?
-     ORDER BY m.position, m.id
-     LIMIT 1 OFFSET ?`,
-    [plan.religionId, slot, turn % plan.available],
-  );
-  return row ? toMessage(row) : null;
-}
-
 export async function getReligions(db: SQLiteDatabase): Promise<Religion[]> {
   return db.getAllAsync<Religion>(
     'SELECT id, name FROM religions ORDER BY position',
