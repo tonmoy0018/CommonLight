@@ -1,3 +1,9 @@
+# Third-party notices
+
+CommonLight was started from Expo's app template. This notice covers the parts that come from that template. It does not apply to the rest of CommonLight.
+
+## Expo app template
+
 The MIT License (MIT)
 
 Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)

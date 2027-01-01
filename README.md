@@ -399,3 +399,12 @@ Nothing yet.
 - **The app shows an old version:** stop the terminal, then run `npx expo start --clear`.
 - **"No Android device found":** start the emulator first, then run `npm run android` again.
 - **Expo Go says the project is incompatible:** this project uses Expo SDK 58, so install the matching version from [expo.dev/go](https://expo.dev/go).
+
+## Copyright
+
+Copyright © 2027 Tonmoy Biswas. All rights reserved.
+
+You are welcome to read this code. Please ask before copying, changing or sharing it. Two things are not covered by this:
+
+- **Quotations** come from the published books listed in the app under **Sources and translations**.
+- **Expo's template and the packages the app uses** keep their own licences. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
