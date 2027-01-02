@@ -12,6 +12,7 @@ const SELECT_MESSAGE = `
     m.concept,
     m.short_message AS shortMessage,
     m.full_text AS fullText,
+    m.simple_text AS simpleText,
     m.text_kind AS textKind,
     m.source_reference AS sourceReference,
     m.translation_id AS translationId,
@@ -40,15 +41,16 @@ export async function saveMessage(
 ): Promise<void> {
   await db.runAsync(
     `INSERT INTO messages (
-       id, religion_id, concept, short_message, full_text, text_kind,
+       id, religion_id, concept, short_message, full_text, simple_text, text_kind,
        source_reference, translation_id, explanation, slot,
        verification_status, verification_note, position
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
        religion_id = excluded.religion_id,
        concept = excluded.concept,
        short_message = excluded.short_message,
        full_text = excluded.full_text,
+       simple_text = excluded.simple_text,
        text_kind = excluded.text_kind,
        source_reference = excluded.source_reference,
        translation_id = excluded.translation_id,
@@ -63,6 +65,7 @@ export async function saveMessage(
       message.concept,
       message.shortMessage,
       message.fullText,
+      message.simpleText,
       message.textKind,
       message.sourceReference,
       message.translationId,

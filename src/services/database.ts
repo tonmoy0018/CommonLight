@@ -74,6 +74,8 @@ const MIGRATIONS = [
 
   `ALTER TABLE religions ADD COLUMN kind TEXT NOT NULL DEFAULT 'religion'
     CHECK (kind IN ('religion', 'philosophy'));`,
+
+  `ALTER TABLE messages ADD COLUMN simple_text TEXT;`,
 ];
 
 /** Prepares the tables, teachings and schedule before the first screen appears. */

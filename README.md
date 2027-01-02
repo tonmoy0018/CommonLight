@@ -110,7 +110,11 @@ npm run doctor
 
 ## Teachings and sources
 
-The app shows the full text of each teaching, which is marked as either a direct quotation or a paraphrase. All of them are direct quotations at present. The data also holds a title and a short message in our own words, which the app does not show. Its verification status is one of:
+The app shows the full text of each teaching, which is marked as either a direct quotation or a paraphrase. All of them are direct quotations at present.
+
+Verses in old or difficult English also have a version in plain modern English, in `src/content/simple-english.ts`. Cards, favourites and notifications show that version, labelled “In simple English”. The message's own page shows both. These versions are our own words, so never present one as a quotation.
+
+The data also holds a title and a short message in our own words, which the app does not show. Each teaching's verification status is one of:
 
 | Status | Meaning |
 |---|---|
@@ -118,7 +122,7 @@ The app shows the full text of each teaching, which is marked as either a direct
 | `text_checked` | The quotation matches the published translation |
 | `reviewed` | A person with knowledge of the tradition has approved it |
 
-`text_checked` covers only the quotation. The explanations still need a knowledgeable reader before release.
+`text_checked` covers only the quotation. The simple English versions and explanations still need a knowledgeable reader before release.
 
 | Text | Translator or edition |
 |---|---|
@@ -154,9 +158,10 @@ Socrates left no writings. His words come from the works of his student Plato.
 
 1. Edit the religion's file in `src/content/messages/`.
 2. Copy quotations exactly, and keep each under 300 characters so that it fits in a notification. If you change one, set its status to `needs_review` until it has been compared with the source.
-3. Never change the `id` of an existing teaching, because favourites depend on it.
-4. Raise `CONTENT_VERSION` in `src/content/index.ts` by one, so that phones load the change.
-5. Run `npm test`.
+3. If the English is old or difficult, add a plain version to `src/content/simple-english.ts`. Keep the full meaning, and add no advice of your own.
+4. Never change the `id` of an existing teaching, because favourites depend on it.
+5. Raise `CONTENT_VERSION` in `src/content/index.ts` by one, so that phones load the change.
+6. Run `npm test`.
 
 Philosophers share one file, `philosophy.ts`, and one entry called Philosophy. Name the philosopher in the source reference.
 
@@ -209,7 +214,7 @@ The interface is in English and Bengali. Settings offers both, and "Match my pho
 
 - **Translated:** menus, buttons, notes, error messages, religion names, dates and times.
 - **Kept in English:** quotations, source references, book titles and translators' names, exactly as published. The Bengali interface labels quotations as English.
-- **Not translated yet:** our own explanations. They need a translator who knows each tradition.
+- **Not translated yet:** our own simple English versions and explanations. They need a translator who knows each tradition.
 
 Never add a machine translation of a quotation as if it were a published one. To show quotations in Bengali, use a published Bengali translation and name its translator.
 
@@ -331,7 +336,7 @@ Nothing has been published. These steps remain:
 
 - [ ] Complete the physical phone checks in [Testing status](#testing-status)
 - [ ] Have a fluent speaker read the Bengali interface
-- [ ] Have people who know each tradition review its messages
+- [ ] Have people who know each tradition review its messages, above all the simple English versions
 - [ ] Add page references for the seven Sikh quotations that lack them
 - [ ] Be certain about the ID `com.commonlight.app`, because it is permanent
 - [ ] Open a Google Play developer account, which has a one-time fee

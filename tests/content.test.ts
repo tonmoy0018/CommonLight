@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { MESSAGES, RELIGIONS, TRANSLATIONS, WEEKLY_PLAN } from '@/content';
+import { SIMPLE_ENGLISH } from '@/content/simple-english';
 
 const EXPECTED_PER_WEEK: Record<string, number> = {
   hinduism: 3,
@@ -64,6 +65,21 @@ test('short messages fit comfortably in a notification', () => {
     assert.ok(message.shortMessage.length <= 100, message.id);
     // Cards and notifications show the whole text.
     assert.ok(message.fullText.length <= 300, message.id);
+  }
+});
+
+test('verses in old-fashioned English also have a simple version', () => {
+  const ids = new Set(MESSAGES.map((message) => message.id));
+  for (const id of Object.keys(SIMPLE_ENGLISH)) assert.ok(ids.has(id), id);
+
+  const oldWords =
+    /\b(thy|thou|thee|thine|thyself|ye|hath|hast|doth|art|shalt|wilt|unto|whoso|whosoever|whatsoever|verily|lo|nigh|[a-z]+[^aeiou\W]eth|goeth|doeth|seeth)\b/i;
+  const modernWords = /\b(teeth)\b/gi;
+  for (const { id, fullText, simpleText } of MESSAGES) {
+    const isHard = oldWords.test(fullText.replace(modernWords, ''));
+    assert.ok(!isHard || simpleText, `${id} needs simple English`);
+    assert.ok(!oldWords.test(simpleText ?? ''), `${id} is still hard to read`);
+    assert.ok((simpleText ?? '').length <= 300, id);
   }
 });
 

@@ -82,6 +82,14 @@ function MessageDetails({
         <AppText variant="quote" panel={panel}>
           {message.fullText}
         </AppText>
+        {message.simpleText && (
+          <>
+            <AppText variant="caption" tone="accent" panel={panel}>
+              {text.simpleEnglish}
+            </AppText>
+            <AppText panel={panel}>{message.simpleText}</AppText>
+          </>
+        )}
       </Card>
 
       <View style={styles.group}>

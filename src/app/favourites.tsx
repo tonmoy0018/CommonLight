@@ -13,6 +13,7 @@ import { useLanguage } from '@/hooks/use-language';
 import { setFavourite } from '@/services/favourites';
 import { getMessages } from '@/services/messages';
 import type { Message } from '@/types/content';
+import { getEasyText } from '@/utils/message-text';
 
 const readFavourites = (db: SQLiteDatabase) =>
   getMessages(db, { favouritesOnly: true });
@@ -87,7 +88,9 @@ type FavouriteCardProps = {
 
 function FavouriteCard({ message, onOpen, onToggle }: FavouriteCardProps) {
   const { isFavourite, sourceReference } = message;
-  const { favourites: text, religions } = useLanguage().text;
+  const appText = useLanguage().text;
+  const { favourites: text, religions } = appText;
+  const { words, source } = getEasyText(message, appText);
 
   return (
     <Card>
@@ -95,9 +98,9 @@ function FavouriteCard({ message, onOpen, onToggle }: FavouriteCardProps) {
         <AppText variant="caption" tone="accent">
           {religions[message.religionId] ?? message.religionName}
         </AppText>
-        <AppText>{message.fullText}</AppText>
+        <AppText>{words}</AppText>
         <AppText variant="caption" tone="textSecondary">
-          {message.sourceReference}
+          {source}
         </AppText>
       </View>
       <View style={styles.actions}>

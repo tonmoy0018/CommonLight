@@ -8,6 +8,7 @@ import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import type { Message, Slot } from '@/types/content';
+import { getEasyText } from '@/utils/message-text';
 
 type MessageCardProps = {
   slot: Slot;
@@ -20,6 +21,7 @@ export function MessageCard({ slot, message, onOpen }: MessageCardProps) {
   const { colors } = useTheme();
   const panel = colors[slot];
   const { text } = useLanguage();
+  const { words, source } = getEasyText(message, text);
 
   return (
     // Screen readers use the button inside, so the card itself stays silent.
@@ -45,10 +47,10 @@ export function MessageCard({ slot, message, onOpen }: MessageCardProps) {
           {text.religions[message.religionId] ?? message.religionName}
         </AppText>
         <AppText variant="quote" panel={panel}>
-          {message.fullText}
+          {words}
         </AppText>
         <AppText variant="caption" tone="textSecondary" panel={panel}>
-          {message.sourceReference}
+          {source}
         </AppText>
         <View style={styles.action}>
           <Button

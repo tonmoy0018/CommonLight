@@ -70,7 +70,9 @@ test('each notification carries the scheduled message at the chosen time', async
     assert.equal(item.title, message.religionName);
     assert.equal(
       item.body,
-      `${message.fullText}\n${message.sourceReference}`,
+      message.simpleText
+        ? `${message.simpleText}\nIn simple English · ${message.sourceReference}`
+        : `${message.fullText}\n${message.sourceReference}`,
     );
   }
 });

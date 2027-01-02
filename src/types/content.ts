@@ -35,6 +35,8 @@ export type NewMessage = {
   /** Our own plain-language summary. The app does not show it at the moment. */
   shortMessage: string;
   fullText: string;
+  /** The full text in our own plain English. Empty when it is already easy. */
+  simpleText: string | null;
   textKind: TextKind;
   sourceReference: string;
   /** Empty for a paraphrase that does not use a translation. */
@@ -48,8 +50,11 @@ export type NewMessage = {
   position: number;
 };
 
-/** What content files contain. The position comes from the order in the file. */
-export type MessageContent = Omit<NewMessage, 'religionId' | 'position'>;
+/** What content files contain. The rest is added from elsewhere. */
+export type MessageContent = Omit<
+  NewMessage,
+  'religionId' | 'simpleText' | 'position'
+>;
 
 /** A message as the app reads it back, with the details it needs to display. */
 export type Message = NewMessage & {

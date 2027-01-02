@@ -9,6 +9,7 @@ import type { Language } from '@/types/language';
 import type { DateKey } from '@/types/schedule';
 import type { TimeOfDay } from '@/types/notifications';
 import { addDays, toDateKey } from '@/utils/local-date';
+import { getEasyText } from '@/utils/message-text';
 
 /**
  * How many days, including today, are booked with the phone. An iPhone keeps
@@ -44,7 +45,7 @@ export async function planNotifications(
     today,
     addDays(today, NOTIFICATION_DAYS - 1),
   );
-  const { religions } = getText(language);
+  const text = getText(language);
   const messages = new Map((await getMessages(db)).map((m) => [m.id, m]));
 
   return schedule.flatMap(({ date, slot, messageId }) => {
@@ -54,7 +55,8 @@ export async function planNotifications(
 
     const fireAt = toMoment(date, time);
     const religionName =
-      religions[message.religionId] ?? message.religionName;
+      text.religions[message.religionId] ?? message.religionName;
+    const { words, source } = getEasyText(message, text);
     return {
       id: [
         slot,
@@ -66,7 +68,7 @@ export async function planNotifications(
       messageId,
       title: religionName,
       // The source comes last because a phone with little room cuts the end.
-      body: `${message.fullText}\n${message.sourceReference}`,
+      body: `${words}\n${source}`,
       fireAt,
     };
   });

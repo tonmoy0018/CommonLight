@@ -7,10 +7,11 @@ import { JUDAISM_MESSAGES } from '@/content/messages/judaism';
 import { PHILOSOPHY_MESSAGES } from '@/content/messages/philosophy';
 import { SIKHISM_MESSAGES } from '@/content/messages/sikhism';
 import { TAOISM_MESSAGES } from '@/content/messages/taoism';
+import { SIMPLE_ENGLISH } from '@/content/simple-english';
 import type { MessageContent, NewMessage } from '@/types/content';
 
 /** Raise this by one whenever anything in the content folder changes. */
-export const CONTENT_VERSION = 4;
+export const CONTENT_VERSION = 5;
 
 export const MESSAGES: NewMessage[] = [
   ...prepare('hinduism', HINDUISM_MESSAGES),
@@ -24,12 +25,13 @@ export const MESSAGES: NewMessage[] = [
   ...prepare('philosophy', PHILOSOPHY_MESSAGES),
 ];
 
-/** Adds the religion and the order in which each message is used. */
+/** Adds the religion, the simple English and the order in which each message is used. */
 function prepare(religionId: string, messages: MessageContent[]): NewMessage[] {
   const used = { morning: 0, night: 0 };
   return messages.map((message) => ({
     ...message,
     religionId,
+    simpleText: SIMPLE_ENGLISH[message.id] ?? null,
     position: used[message.slot]++,
   }));
 }

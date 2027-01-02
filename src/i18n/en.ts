@@ -52,6 +52,7 @@ export const en = {
     missingTitle: 'Message not found',
     missingText: 'This message is no longer in the app.',
     quotation: 'Quotation',
+    simpleEnglish: 'In simple English',
     ownWords: 'In our own words, not a quotation',
     addFavourite: 'Add to favourites',
     savedFavourite: 'Saved to favourites',
@@ -87,7 +88,7 @@ export const en = {
     loading: 'Loading the sources…',
     errorTitle: 'The sources did not load',
     intro:
-      'Quotations are copied from the published books below. The explanations are our own words. They have not been reviewed by scholars of each tradition yet.',
+      'Quotations are copied from the published books below. The simple English versions and the explanations are our own words. They have not been reviewed by scholars of each tradition yet.',
     translator: (name: string) => `Translator: ${name}`,
     writtenInEnglish: 'Written in English',
   },
