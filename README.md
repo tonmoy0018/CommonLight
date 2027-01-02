@@ -15,7 +15,7 @@ What it does:
 - Offers an interface in English and Bengali, and a light and a dark design
 - Works without the internet, an account or a server
 
-Still to come: a monthly subscription for choosing which religions to hear from and how often notifications arrive.
+Still to come: payment for the monthly subscription. Its screen, for choosing religions and up to ten messages a day, can be seen in **Settings**, but nobody can subscribe or save a choice there yet.
 
 ## Contents
 
@@ -29,7 +29,7 @@ Still to come: a monthly subscription for choosing which religions to hear from 
 2. Tap a card to read what the verse means and where it comes from. Tap **Add to favourites** to keep it.
 3. Open **Settings** and switch on the morning message, the night message or both. Allow notifications when the phone asks.
 4. Tap a time to change it.
-5. Further down in **Settings** are the language, the appearance, your favourites, the sources and information about the app.
+5. Further down in **Settings** are the language, the appearance, your favourites, the sources, information about the app, and **Send a suggestion**, which opens your email app.
 
 Open the app at least once every four weeks, because it books notifications 28 days ahead.
 
@@ -175,10 +175,21 @@ To add a religion, also add it to `src/content/religions.ts` and `src/content/in
 - The app uses new teachings first. When all have been used, it picks the one whose nearest use is furthest away.
 - Days follow the phone's own date and time zone.
 - If someone chooses particular religions, today stays the same. From tomorrow, only the slots that no longer fit are replaced.
+- Up to eight extra messages a day can be added, each at its own time. Each one goes to the tradition heard least that day.
 
-Choosing religions has no screen yet, because it will be part of the paid version. `chooseReligions` in `src/services/religion-choice.ts` is ready for it: it saves the choice, updates the schedule and rebooks the notifications.
+### The paid part
 
-The rules are in `src/services/schedule.ts` and `src/services/schedule-planner.ts`.
+`src/app/personalise.tsx` is the screen, and `src/services/personal-choices.ts` saves the choices. They stay locked while `IS_SUBSCRIBED` in `src/services/subscription.ts` is false, which it always is until payment through Google Play is connected.
+
+To try the paid features, set this before building, and never publish that build:
+
+```bash
+export EXPO_PUBLIC_UNLOCK_SUBSCRIPTION=yes
+```
+
+Before payment goes live, the app must also return to the free schedule when a subscription ends.
+
+The rules are in `src/services/schedule.ts`, `src/services/schedule-planner.ts` and `src/services/extra-messages.ts`.
 
 ## How notifications work
 
@@ -191,7 +202,7 @@ The rules are in `src/services/schedule.ts` and `src/services/schedule-planner.t
 
 | Limit | What it means |
 |---|---|
-| An iPhone is known to keep only the next 64 waiting notifications per app | The app books 28 days, which is 56 at most |
+| An iPhone is known to keep only the next 64 waiting notifications per app | The app books 28 days of two messages, which is 56. With ten a day it books 6 days, and Settings then asks the user to open the app more often |
 | Booked notifications run out | Someone who does not open the app for 28 days stops receiving them until they open it again |
 | Android saves battery | A message can arrive up to an hour late. Exact delivery needs a special permission, which the app does not ask for |
 | Some Android brands restrict apps in the background | Messages may be late or missing unless the user lifts the restriction in the phone's battery settings |
@@ -341,6 +352,7 @@ Nothing has been published. These steps remain:
 - [ ] Be certain about the ID `com.commonlight.app`, because it is permanent
 - [ ] Open a Google Play developer account, which has a one-time fee
 - [ ] Publish a privacy policy on a web page, and complete Google's Data safety form. Google asks for both even when an app collects nothing
+- [ ] Connect the monthly subscription through Google Play, or remove its screen. Make sure no published build was made with `EXPO_PUBLIC_UNLOCK_SUBSCRIPTION`
 - [ ] Prepare the store description, screenshots and content rating
 - [ ] If the developer account is a new personal one, run Google's closed test with at least 12 testers for 14 days in a row
 
@@ -356,13 +368,13 @@ The project needs no passwords or keys. `.gitignore` blocks signing keys, `.env`
 - **Only the interface is in Bengali.** Quotations and explanations are in English.
 - **The time picker follows the phone's language,** not the language chosen in the app.
 - **Nothing is backed up.** Uninstalling the app or losing the phone loses the favourites and settings.
-- **Everyone receives all traditions.** Choosing religions and more than two messages a day are not available yet.
+- **Everyone receives all traditions, twice a day.** Choosing religions and extra messages can be tried in Settings, but not saved, because payment is not connected.
 - **New teachings need an app update,** because they are stored inside the app.
 - **Seven Sikh quotations** have no page reference yet.
 
 ## Testing status
 
-Last updated for version 1.0.0 on 1 January 2027. That a build succeeds does not show that the app is ready for the public.
+Last updated for version 1.0.0 on 2 January 2027. That a build succeeds does not show that the app is ready for the public.
 
 ### Tested in development
 
@@ -380,6 +392,7 @@ Last updated for version 1.0.0 on 1 January 2027. That a build succeeds does not
 | Notifications still booked after the phone restarts | | ✓ |
 | Favourites, appearance and language | ✓ | ✓ |
 | Large text | | ✓ |
+| Choosing religions and extra messages, in an unlocked build | ✓ | ✓ |
 
 Both files build from a fresh copy of the project with the Option 2 tools. The `production` AAB has been built but not installed, and no build has been made with Expo's service.
 

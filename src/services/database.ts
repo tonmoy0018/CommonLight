@@ -76,6 +76,15 @@ const MIGRATIONS = [
     CHECK (kind IN ('religion', 'philosophy'));`,
 
   `ALTER TABLE messages ADD COLUMN simple_text TEXT;`,
+
+  `CREATE TABLE extra_messages (
+    date TEXT NOT NULL CHECK (date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    time TEXT NOT NULL CHECK (time GLOB '[0-9][0-9]:[0-9][0-9]'),
+    message_id TEXT NOT NULL REFERENCES messages (id) ON DELETE CASCADE,
+    PRIMARY KEY (date, time)
+  );
+
+  CREATE INDEX extra_by_message ON extra_messages (message_id, date);`,
 ];
 
 /** Prepares the tables, teachings and schedule before the first screen appears. */

@@ -8,6 +8,7 @@ import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import type { TimeOfDay } from '@/types/notifications';
+import { formatTime, toDate, toTimeOfDay } from '@/utils/time-of-day';
 
 type TimeRowProps = {
   label: string;
@@ -46,11 +47,7 @@ export function TimeRow({
     );
   }
 
-  const timeText = value.toLocaleTimeString(locale, {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: !uses24HourClock,
-  });
+  const timeText = formatTime(time, locale, uses24HourClock);
 
   return (
     <Pressable
@@ -72,18 +69,6 @@ export function TimeRow({
       </AppText>
     </Pressable>
   );
-}
-
-function toDate(time: TimeOfDay): Date {
-  const [hours, minutes] = time.split(':').map(Number);
-  // Any date works, but clocks never change on this one.
-  return new Date(2026, 0, 1, hours, minutes);
-}
-
-function toTimeOfDay(date: Date): TimeOfDay {
-  return [date.getHours(), date.getMinutes()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join(':');
 }
 
 const styles = StyleSheet.create({

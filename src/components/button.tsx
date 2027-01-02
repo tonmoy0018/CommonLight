@@ -23,7 +23,7 @@ export function Button({ label, icon, panel, ...rest }: ButtonProps) {
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: accentSoft },
-        pressed && styles.pressed,
+        (pressed || rest.disabled) && styles.pressed,
       ]}
       {...rest}
     >

@@ -5,7 +5,11 @@ import { Platform } from 'react-native';
 
 import { getText } from '@/i18n';
 import { getCurrentLanguage } from '@/services/language';
-import { findChanges, planNotifications } from '@/services/notification-planner';
+import {
+  findChanges,
+  MAX_WAITING,
+  planNotifications,
+} from '@/services/notification-planner';
 import type { NotificationAccess } from '@/types/notifications';
 
 const CHANNEL_ID = 'daily-messages';
@@ -72,7 +76,12 @@ async function updatePhone(db: SQLiteDatabase): Promise<void> {
   const now = new Date();
   const isAllowed = (await getNotificationAccess()) === 'allowed';
   const planned = isAllowed
-    ? await planNotifications(db, now, getCurrentLanguage(db))
+    ? await planNotifications(
+        db,
+        now,
+        getCurrentLanguage(db),
+        Platform.OS === 'ios' ? MAX_WAITING.ios : MAX_WAITING.android,
+      )
     : [];
   const booked = await Notifications.getAllScheduledNotificationsAsync();
   const { idsToCancel, toBook } = findChanges(

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Alert, Linking, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Card } from '@/components/card';
@@ -7,6 +7,7 @@ import { LinkRow } from '@/components/link-row';
 import { NotificationSettingsSection } from '@/components/notification-settings';
 import { OptionRow } from '@/components/option-row';
 import { Screen } from '@/components/screen';
+import { SUGGESTION_EMAIL } from '@/constants/contact';
 import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
@@ -25,6 +26,17 @@ export default function SettingsScreen() {
   const text = language.text.settings;
   const router = useRouter();
 
+  /** Opens the person's own email app, so CommonLight itself sends nothing. */
+  async function openSuggestions() {
+    const subject = encodeURIComponent(text.suggestSubject);
+    try {
+      await Linking.openURL(`mailto:${SUGGESTION_EMAIL}?subject=${subject}`);
+    } catch {
+      // There is no email app, so show the address instead.
+      Alert.alert(text.suggestLink, text.suggestText(SUGGESTION_EMAIL));
+    }
+  }
+
   const appearanceLabels = {
     system: text.matchPhone,
     light: text.light,
@@ -36,6 +48,17 @@ export default function SettingsScreen() {
       <AppText variant="title">{text.title}</AppText>
 
       <NotificationSettingsSection />
+
+      <View style={styles.section}>
+        <AppText variant="heading">{text.messages}</AppText>
+        <Card style={styles.options}>
+          <LinkRow
+            icon="personalise"
+            label={text.personaliseLink}
+            onPress={() => router.navigate('/personalise')}
+          />
+        </Card>
+      </View>
 
       <View style={styles.section}>
         <AppText variant="heading">{text.language}</AppText>
@@ -90,6 +113,11 @@ export default function SettingsScreen() {
             icon="about"
             label={text.aboutLink}
             onPress={() => router.navigate('/about')}
+          />
+          <LinkRow
+            icon="suggest"
+            label={text.suggestLink}
+            onPress={() => void openSuggestions()}
           />
         </Card>
       </View>

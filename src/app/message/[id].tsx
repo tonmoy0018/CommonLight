@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -62,13 +62,11 @@ function MessageDetails({
   onToggleFavourite,
 }: MessageDetailsProps) {
   const { colors } = useTheme();
-  const { message: text, religions, slotMessages } = useLanguage().text;
+  const { message: text, religions } = useLanguage().text;
   const panel = colors[message.slot];
 
   return (
     <>
-      <Stack.Screen options={{ title: slotMessages[message.slot] }} />
-
       <AppText variant="caption" tone="accent">
         {religions[message.religionId] ?? message.religionName}
       </AppText>

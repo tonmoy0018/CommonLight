@@ -12,12 +12,19 @@ import { getEasyText } from '@/utils/message-text';
 
 type MessageCardProps = {
   slot: Slot;
+  /** The time of an extra message, which is neither morning nor night. */
+  extraTime?: string;
   message: Message;
   onOpen: () => void;
 };
 
 /** A short view of one of the day's messages. Tapping anywhere opens it. */
-export function MessageCard({ slot, message, onOpen }: MessageCardProps) {
+export function MessageCard({
+  slot,
+  extraTime,
+  message,
+  onOpen,
+}: MessageCardProps) {
   const { colors } = useTheme();
   const panel = colors[slot];
   const { text } = useLanguage();
@@ -38,9 +45,9 @@ export function MessageCard({ slot, message, onOpen }: MessageCardProps) {
         ]}
       >
         <View style={styles.label}>
-          <Icon name={slot} color={panel.accent} size={20} />
+          <Icon name={extraTime ? 'extra' : slot} color={panel.accent} size={20} />
           <AppText variant="caption" tone="accent" panel={panel}>
-            {text.slots[slot]}
+            {extraTime ?? text.slots[slot]}
           </AppText>
         </View>
         <AppText variant="caption" tone="textSecondary" panel={panel}>
@@ -55,7 +62,11 @@ export function MessageCard({ slot, message, onOpen }: MessageCardProps) {
         <View style={styles.action}>
           <Button
             label={text.today.openMessage}
-            accessibilityLabel={text.today.openMessageLabel[slot]}
+            accessibilityLabel={
+              extraTime
+                ? `${text.today.openMessage}, ${extraTime}`
+                : text.today.openMessageLabel[slot]
+            }
             panel={panel}
             onPress={onOpen}
           />

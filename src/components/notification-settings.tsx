@@ -6,9 +6,12 @@ import { Card } from '@/components/card';
 import { Icon } from '@/components/icon';
 import { TimeRow } from '@/components/time-row';
 import { Spacing } from '@/constants/theme';
+import { useDatabaseRead } from '@/hooks/use-database-read';
 import { useLanguage } from '@/hooks/use-language';
 import { useNotificationSettings } from '@/hooks/use-notification-settings';
 import { useTheme } from '@/hooks/use-theme';
+import { getExtraTimes } from '@/services/extra-messages';
+import { getDaysAhead, MAX_WAITING } from '@/services/notification-planner';
 import type { Slot } from '@/types/content';
 import type { SlotSetting } from '@/types/notifications';
 
@@ -17,15 +20,23 @@ export function NotificationSettingsSection() {
   const { settings, access, changeSlot, allowNotifications } =
     useNotificationSettings();
   const { notifications: text } = useLanguage().text;
+  const extraTimes = useDatabaseRead(getExtraTimes);
   if (!settings) return null;
 
-  const isAnyOn = settings.morning.enabled || settings.night.enabled;
+  const messagesPerDay =
+    (extraTimes.status === 'ready' ? extraTimes.data.length : 0) +
+    Number(settings.morning.enabled) +
+    Number(settings.night.enabled);
+  const daysAhead = getDaysAhead(
+    messagesPerDay,
+    Platform.OS === 'ios' ? MAX_WAITING.ios : MAX_WAITING.android,
+  );
 
   return (
     <View style={styles.section}>
       <AppText variant="heading">{text.title}</AppText>
 
-      {isAnyOn && access !== 'allowed' && (
+      {messagesPerDay > 0 && access !== 'allowed' && (
         <Card accessibilityLiveRegion="polite">
           <AppText>{text.blockedText}</AppText>
           <Button
@@ -46,7 +57,7 @@ export function NotificationSettingsSection() {
 
       <AppText variant="caption" tone="textSecondary">
         {Platform.OS === 'android' && `${text.lateNote} `}
-        {text.openAppNote}
+        {text.openAppNote(daysAhead)}
       </AppText>
     </View>
   );

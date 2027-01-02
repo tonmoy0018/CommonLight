@@ -11,6 +11,10 @@ const ICONS = {
   sources: { ios: 'book', android: 'menu_book', web: 'menu_book' },
   about: { ios: 'info.circle', android: 'info', web: 'info' },
   next: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  personalise: { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' },
+  suggest: { ios: 'envelope', android: 'mail', web: 'mail' },
+  extra: { ios: 'bell', android: 'notifications', web: 'notifications' },
+  remove: { ios: 'xmark', android: 'close', web: 'close' },
   check: { ios: 'checkmark', android: 'check', web: 'check' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 

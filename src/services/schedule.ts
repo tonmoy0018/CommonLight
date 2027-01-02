@@ -1,10 +1,18 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import {
+  checkExtraTimes,
+  clearLaterExtras,
+  fillExtras,
+  saveExtraTimes,
+} from '@/services/extra-messages';
+import { pickMessage } from '@/services/message-picker';
 import { getMessageById, getReligions } from '@/services/messages';
 import { planWeek } from '@/services/schedule-planner';
 import { readSetting, writeSetting } from '@/services/settings';
 import { runTransaction } from '@/services/transactions';
 import type { Slot, WeeklyPlanEntry } from '@/types/content';
+import type { TimeOfDay } from '@/types/notifications';
 import type {
   DailyMessages,
   DateKey,
@@ -50,20 +58,25 @@ export async function getSchedulePreferences(
 
 /**
  * Saves new preferences and updates the schedule from tomorrow. Today, past days
- * and future slots that still fit the preferences keep their messages.
+ * and future slots that still fit the preferences keep their messages. Extra
+ * times apply from today. Leave them out to keep the saved ones.
  */
 export async function changeSchedulePreferences(
   db: SQLiteDatabase,
-  preferences: SchedulePreferences,
+  preferences: SchedulePreferences & { extraTimes?: TimeOfDay[] },
   today: DateKey,
 ): Promise<void> {
   const religionIds = await checkReligions(db, preferences.religionIds);
+  const extraTimes =
+    preferences.extraTimes && checkExtraTimes(preferences.extraTimes);
 
   await runTransaction(db, async () => {
     // Complete today first, so that today still follows the old preferences.
     await fillMissingSlots(db, today);
     await writeSetting(db, RELIGIONS_KEY, JSON.stringify(religionIds));
+    if (extraTimes) await saveExtraTimes(db, extraTimes);
     await removeSlotsThatNoLongerFit(db, today);
+    await clearLaterExtras(db, today);
     await fillMissingSlots(db, today);
   });
 }
@@ -127,7 +140,7 @@ async function fillMissingSlots(
     const date = addDays(today, offset);
     for (const slot of ['morning', 'night'] as const) {
       if (saved.has(`${date} ${slot}`)) continue;
-      const messageId = await chooseMessage(
+      const messageId = await pickMessage(
         db,
         plan.religionFor(date, slot),
         slot,
@@ -139,34 +152,7 @@ async function fillMissingSlots(
       );
     }
   }
-}
-
-/**
- * Picks a message that has never been scheduled. If there is none, it picks the
- * one whose nearest use is furthest away from this date.
- */
-async function chooseMessage(
-  db: SQLiteDatabase,
-  religionId: string,
-  slot: Slot,
-  date: DateKey,
-): Promise<string> {
-  const row = await db.getFirstAsync<{ id: string }>(
-    `SELECT m.id
-     FROM messages m
-     LEFT JOIN scheduled_messages s ON s.message_id = m.id
-     WHERE m.religion_id = ? AND m.slot = ?
-     GROUP BY m.id
-     ORDER BY
-       COUNT(s.date) > 0,
-       MIN(ABS(julianday(s.date) - julianday(?))) DESC,
-       m.position,
-       m.id
-     LIMIT 1`,
-    [religionId, slot, date],
-  );
-  if (!row) throw new Error(`There are no ${slot} messages for ${religionId}`);
-  return row.id;
+  await fillExtras(db, today, SCHEDULE_DAYS, plan.week);
 }
 
 /** Loads the weekly plan, adapted to the preferences and counted from day one. */
@@ -186,6 +172,7 @@ async function loadPlan(db: SQLiteDatabase, today: DateKey) {
   const firstDay = startDate;
 
   return {
+    week,
     religionFor(date: DateKey, slot: Slot): string {
       const days = daysBetween(firstDay, date);
       const weekNumber = Math.floor(days / 7);

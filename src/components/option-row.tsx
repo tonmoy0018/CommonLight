@@ -9,15 +9,22 @@ type OptionRowProps = {
   label: string;
   selected: boolean;
   onPress: () => void;
+  /** For a list where several can be selected. */
+  multiple?: boolean;
 };
 
-/** One choice in a list where only one can be selected. */
-export function OptionRow({ label, selected, onPress }: OptionRowProps) {
+/** One choice in a list. */
+export function OptionRow({
+  label,
+  selected,
+  onPress,
+  multiple = false,
+}: OptionRowProps) {
   const { colors } = useTheme();
 
   return (
     <Pressable
-      accessibilityRole="radio"
+      accessibilityRole={multiple ? 'checkbox' : 'radio'}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
       style={({ pressed }) => [

@@ -83,6 +83,32 @@ export const en = {
     notSavedTitle: 'Not saved',
     notSavedText: 'Your change could not be saved.',
   },
+  personalise: {
+    title: 'Your choice',
+    loading: 'Loading your choices…',
+    errorTitle: 'Your choices did not load',
+    noteTitle: 'Listening to everyone is free. You pay only to stop listening to some.',
+    noteText:
+      'The money is the small price. The real one is your indifference to the people you leave out.',
+    religionsTitle: 'Who you hear from',
+    chooseOne: 'Choose at least one.',
+    extraTitle: 'More messages',
+    extraText:
+      'Add up to 8 messages a day to the morning and night ones, each at a time you choose.',
+    extraLabel: (number: number) => `Extra message ${number}`,
+    removeLabel: (number: number) => `Remove extra message ${number}`,
+    addMessage: 'Add a message',
+    sameTimeTitle: 'That time is taken',
+    sameTimeText: 'Each extra message needs its own time.',
+    save: 'Save my choice',
+    savedButton: 'Saved',
+    savedText:
+      'Your religions change from tomorrow. Extra messages start with the next time you chose.',
+    notSavedText: 'Your choice could not be saved.',
+    comingSoon: 'Subscription coming soon',
+    comingSoonText:
+      'You can try the options, but nothing is saved or charged yet. Until then, you hear from everyone for free.',
+  },
   sources: {
     title: 'Sources',
     loading: 'Loading the sources…',
@@ -116,6 +142,11 @@ export const en = {
   },
   settings: {
     title: 'Settings',
+    messages: 'Your messages',
+    personaliseLink: 'Choose religions and more messages',
+    suggestLink: 'Send a suggestion',
+    suggestSubject: 'Suggestion for CommonLight',
+    suggestText: (email: string) => `Please write to ${email}.`,
     matchPhone: 'Match my phone',
     savedOnPhone: 'Saved on this phone only.',
     notSavedTitle: 'Not saved',
@@ -145,8 +176,8 @@ export const en = {
     },
     lateNote:
       'To save battery, your phone may deliver a message up to an hour late.',
-    openAppNote:
-      'Open the app at least once every four weeks to keep messages coming.',
+    openAppNote: (days: number) =>
+      `Open the app at least once every ${days} days to keep messages coming.`,
     notSavedText: 'Your notification choice could not be saved.',
     notUpdatedTitle: 'Notifications not updated',
     notUpdatedText:

@@ -2,6 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { CONTENT_VERSION } from '@/content';
 import { getText } from '@/i18n';
+import { getExtraSchedule, getExtraTimes } from '@/services/extra-messages';
 import { getMessages } from '@/services/messages';
 import { getNotificationSettings } from '@/services/notification-settings';
 import { ensureSchedule, getSchedule } from '@/services/schedule';
@@ -11,11 +12,22 @@ import type { TimeOfDay } from '@/types/notifications';
 import { addDays, toDateKey } from '@/utils/local-date';
 import { getEasyText } from '@/utils/message-text';
 
-/**
- * How many days, including today, are booked with the phone. An iPhone keeps
- * only 64 waiting notifications per app, and two a day for 28 days is 56.
- */
+/** How many days, including today, are booked with the phone at most. */
 export const NOTIFICATION_DAYS = 28;
+
+/**
+ * Phones limit how many notifications can wait: an iPhone keeps 64 per app, and
+ * Android allows 500 alarms. Both numbers leave some room.
+ */
+export const MAX_WAITING = { ios: 60, android: 300 };
+
+/** More messages a day means fewer days that fit within the phone's limit. */
+export function getDaysAhead(messagesPerDay: number, maxWaiting: number) {
+  return Math.min(
+    NOTIFICATION_DAYS,
+    Math.floor(maxWaiting / Math.max(messagesPerDay, 1)),
+  );
+}
 
 /** Raise this after changing what a notification shows, so that it is rebooked. */
 const LAYOUT_VERSION = 3;
@@ -34,24 +46,37 @@ export async function planNotifications(
   db: SQLiteDatabase,
   now: Date,
   language: Language,
+  maxWaiting = MAX_WAITING.android,
 ): Promise<PlannedNotification[]> {
   const settings = await getNotificationSettings(db);
-  if (!settings.morning.enabled && !settings.night.enabled) return [];
+  const perDay =
+    (await getExtraTimes(db)).length +
+    Number(settings.morning.enabled) +
+    Number(settings.night.enabled);
+  if (perDay === 0) return [];
 
   const today = toDateKey(now);
   await ensureSchedule(db, today);
-  const schedule = await getSchedule(
-    db,
-    today,
-    addDays(today, NOTIFICATION_DAYS - 1),
-  );
+  const lastDate = addDays(today, getDaysAhead(perDay, maxWaiting) - 1);
+  const schedule = await getSchedule(db, today, lastDate);
+  const extras = await getExtraSchedule(db, today, lastDate);
   const text = getText(language);
   const messages = new Map((await getMessages(db)).map((m) => [m.id, m]));
 
-  return schedule.flatMap(({ date, slot, messageId }) => {
-    const { enabled, time } = settings[slot];
+  const due = [
+    ...schedule
+      .filter(({ slot }) => settings[slot].enabled)
+      .map((entry) => ({
+        ...entry,
+        kind: entry.slot,
+        time: settings[entry.slot].time,
+      })),
+    ...extras.map((entry) => ({ ...entry, kind: 'extra' })),
+  ];
+
+  return due.flatMap(({ date, kind, time, messageId }) => {
     const message = messages.get(messageId);
-    if (!enabled || !message) return [];
+    if (!message) return [];
 
     const fireAt = toMoment(date, time);
     const religionName =
@@ -59,7 +84,7 @@ export async function planNotifications(
     const { words, source } = getEasyText(message, text);
     return {
       id: [
-        slot,
+        kind,
         fireAt.getTime(),
         messageId,
         `v${CONTENT_VERSION}.${LAYOUT_VERSION}`,

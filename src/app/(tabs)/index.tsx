@@ -14,7 +14,8 @@ import {
 import { useDailyMessages } from '@/hooks/use-daily-messages';
 import { useDayPart } from '@/hooks/use-day-part';
 import { useLanguage } from '@/hooks/use-language';
-import type { DailyMessages } from '@/types/schedule';
+import type { DailyMessages, ExtraMessage } from '@/types/schedule';
+import { formatTime } from '@/utils/time-of-day';
 
 export default function TodayScreen() {
   const { text } = useLanguage();
@@ -45,6 +46,7 @@ export default function TodayScreen() {
       {daily.status === 'ready' && (
         <TodaysMessages
           messages={daily.messages}
+          extras={daily.extras}
           isWide={isWide}
           onRetry={daily.retry}
         />
@@ -55,13 +57,19 @@ export default function TodayScreen() {
 
 type TodaysMessagesProps = {
   messages: DailyMessages;
+  extras: ExtraMessage[];
   isWide: boolean;
   onRetry: () => void;
 };
 
-function TodaysMessages({ messages, isWide, onRetry }: TodaysMessagesProps) {
+function TodaysMessages({
+  messages,
+  extras,
+  isWide,
+  onRetry,
+}: TodaysMessagesProps) {
   const router = useRouter();
-  const { text } = useLanguage();
+  const { text, locale, uses24HourClock } = useLanguage();
 
   if (!messages.morning && !messages.night) {
     return (
@@ -74,15 +82,25 @@ function TodaysMessages({ messages, isWide, onRetry }: TodaysMessagesProps) {
     );
   }
 
+  const cards = [
+    { key: 'morning', slot: 'morning', message: messages.morning },
+    ...extras.map(({ time, message }) => ({
+      key: time,
+      slot: message.slot,
+      message,
+      extraTime: formatTime(time, locale, uses24HourClock),
+    })),
+    { key: 'night', slot: 'night', message: messages.night },
+  ] as const;
+
   return (
     <View style={[styles.cards, isWide && styles.cardsWide]}>
-      {(['morning', 'night'] as const).map((slot) => {
-        const message = messages[slot];
+      {cards.map(({ key, message, ...card }) => {
         if (!message) return null;
         return (
-          <View key={slot} style={isWide && styles.column}>
+          <View key={key} style={isWide && styles.column}>
             <MessageCard
-              slot={slot}
+              {...card}
               message={message}
               onOpen={() =>
                 router.navigate({
@@ -107,8 +125,10 @@ const styles = StyleSheet.create({
   },
   cardsWide: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
   },
   column: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '45%',
   },
 });

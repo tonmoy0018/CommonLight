@@ -67,6 +67,10 @@ function RootNavigator() {
           options={{ headerShown: true, title: text.favourites.title }}
         />
         <Stack.Screen
+          name="personalise"
+          options={{ headerShown: true, title: text.personalise.title }}
+        />
+        <Stack.Screen
           name="sources"
           options={{ headerShown: true, title: text.sources.title }}
         />
